@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Xamz Japanese Learn v5.5 (Writing Practice Update)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ================= 1. CSS VARIABLES & THEME ================= */
+        :root {
+            --primary: #FF8FA3;
+            --primary-dark: #FF4D6D;
+            --primary-light: #FFF0F3;
+            --accent: #FFB3C1;
+            --text-dark: #590D22;
+            --text-light: #800F2F;
+            --bg-gradient: linear-gradient(180deg, #FFF0F3 0%, #FFC2D1 100%);
+            --glass: rgba(255, 255, 255, 0.85);
+            --shadow: 0 10px 30px -10px rgba(255, 77, 109, 0.2);
+            --nav-height: 70px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        html { scroll-behavior: smooth; } 
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #FFF5F7;
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            transform: translateZ(0); 
+        }
+        #sakura-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+        /* ================= 2. LAYOUT STRUCTURE ================= */
+        .app-wrapper {
+            max-width: 480px; margin: 0 auto; height: 100%; position: relative;
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+            overflow: hidden; z-index: 10;
+            transform: translateZ(0);
+        }
+        header {
+            padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;
+            background: var(--glass); backdrop-filter: blur(15px); border-bottom: 1px solid white; z-index: 50; flex-shrink: 0;
+            transform: translateZ(0);
+        }
+        .header-title h2 { font-size: 1.2rem; color: var(--primary-dark); font-weight: 800; }
+        .header-title p { font-size: 0.75rem; color: var(--text-light); }
+        .header-logo i { font-size: 2.2rem; color: var(--primary); filter: drop-shadow(-3px 3px 0px rgba(40, 40, 40, 0.25)); transition: transform 0.3s ease; }
+        .header-logo i:active { transform: scale(0.9); }
+
+        main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; padding-bottom: 90px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        main::-webkit-scrollbar { display: none; }
+
+        /* ================= 3. NAVIGATION & PAGES ================= */
+        .page { display: none; animation: fadeIn 0.4s ease; will-change: opacity, transform; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bottom-nav {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: var(--nav-height);
+            background: white; display: flex; justify-content: space-around; align-items: center;
+            border-top: 1px solid #eee; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #aaa; text-decoration: none; font-size: 0.7rem; width: 25%; height: 100%; transition: 0.3s;
+        }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; transition: 0.3s; }
+        .nav-item.active { color: var(--primary-dark); }
+        .nav-item.active i { transform: translateY(-3px); color: var(--primary); }
+
+        /* ================= 4. UI COMPONENTS ================= */
+        .status-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); will-change: transform; }
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 20px; border-radius: 20px; color: white; margin-bottom: 25px;
+            box-shadow: var(--shadow); position: relative; overflow: hidden;
+        }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .feature-card {
+            background: white; padding: 20px; border-radius: 18px; text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer;
+            will-change: transform;
+        }
+        .feature-card:active { transform: scale(0.95); }
+        .feature-card i { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+        .feature-card h4 { font-size: 0.9rem; color: var(--text-dark); }
+
+        /* Profile Styles */
+        .profile-header { text-align: center; margin-bottom: 20px; position: relative; }
+        .profile-img-box {
+            width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 10px;
+            background-size: cover; background-position: center; background-color: #ddd;
+            border: 4px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative; transition: 0.5s ease;
+        }
+        
+        .profile-img-box.reward-border {
+            border: 5px solid #FFD700; 
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255,255,255,0.5);
+            background-image: radial-gradient(white 20%, transparent 20%), radial-gradient(white 20%, transparent 20%);
+            background-position: 0 0, 50px 50px; background-size: 10px 10px;
+        }
+        .profile-img-box.reward-border::after {
+            content: '\f521'; font-family: "Font Awesome 6 Free"; font-weight: 900;
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(45deg, #FFD700, #FFA500); color: white;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+            border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite; z-index: 2;
+        }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform:translateX(-50%) translateY(0);} 40% {transform:translateX(-50%) translateY(-10px);} 60% {transform:translateX(-50%) translateY(-5px);} }
+
+        .profile-edit-btn {
+            position: absolute; bottom: 0; right: calc(50% - 60px);
+            background: var(--primary); color: white; width: 30px; height: 30px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            border: 2px solid white; cursor: pointer; font-size: 0.8rem; z-index:3;
+        }
+
+        .menu-list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; cursor: pointer; }
+        .menu-label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .menu-icon { width: 30px; height: 30px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-dark); font-size: 0.9rem; }
+
+        /* Mail Styles */
+        .mail-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .mail-item {
+            background: #FAFAFA; padding: 12px; border-radius: 12px; border-left: 4px solid var(--primary);
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            position: relative; overflow: hidden;
+        }
+        .mail-item.read { opacity: 0.7; border-left-color: #ccc; background: #f0f0f0; }
+        .mail-icon { font-size: 1.5rem; color: var(--primary-dark); width: 40px; text-align: center; }
+        .mail-content { flex: 1; }
+        .mail-title { font-weight: bold; font-size: 0.9rem; color: #444; display: block; }
+        .mail-desc { font-size: 0.75rem; color: #777; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .mail-action { padding: 6px 12px; background: var(--primary); color: white; border-radius: 20px; font-size: 0.75rem; font-weight: bold; border: none; cursor: pointer; white-space: nowrap; }
+        .mail-item.has-reward { background: linear-gradient(90deg, #fffbe6 0%, #fff 100%); border: 1px solid #FFD700; border-left-width: 4px; }
+
+        /* Settings */
+        .setting-group { margin-bottom: 25px; }
+        .setting-title { font-size: 0.9rem; font-weight: 700; color: var(--text-light); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .lang-switch { display: flex; background: #eee; border-radius: 30px; padding: 4px; position: relative; }
+        .lang-btn { flex: 1; padding: 10px; text-align: center; border-radius: 25px; font-weight: bold; font-size: 0.9rem; cursor: pointer; z-index: 2; transition: 0.3s; color: #777; }
+        .lang-btn.active { color: white; }
+        .lang-indicator { position: absolute; top: 4px; left: 4px; width: 50%; height: calc(100% - 8px); background: var(--primary); border-radius: 25px; transition: 0.3s; z-index: 1; }
+        .color-grid { display: flex; gap: 15px; flex-wrap: wrap; }
+        .color-circle { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
+        .color-circle.selected { border-color: #333; transform: scale(1.1); }
+        .volume-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .volume-row i { width: 20px; color: #888; text-align: center; }
+        input[type="range"] { flex: 1; height: 6px; background: #ddd; border-radius: 3px; outline: none; -webkit-appearance: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: var(--primary); border-radius: 50%; cursor: pointer; }
+        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; }
+
+        /* Status Tab Components */
+        .stats-grid { display: grid; grid-template-columns:1fr 1fr; gap: 15px; }
+        .stat-item { background: var(--primary-light); padding: 15px; border-radius: 15px; text-align: center; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); }
+        .stat-label { font-size: 0.8rem; color: var(--text-light); }
+        .progress-section h4 { margin-bottom: 15px; font-size: 1rem; display:flex; justify-content:space-between; align-items:center; }
+        .progress-section small { font-size:0.7rem; color:#999; font-weight:normal;}
+        .skill-bar { margin-bottom: 15px; }
+        .skill-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
+        .progress-track { background: #eee; height: 8px; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); border-radius: 4px; width: 0%; transition: width 0.5s ease-in-out; }
+        
+        .badge-grid { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; }
+        .badge-item {
+            min-width: 80px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            opacity: 0.4; filter: grayscale(1); transition: 0.3s;
+        }
+        .badge-item.unlocked { opacity: 1; filter: grayscale(0); transform: scale(1.05); }
+        .badge-icon {
+            width: 50px; height: 50px; background: #E0E0E0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #999;
+            font-size: 1.2rem; margin-bottom: 5px; border: 2px solid #ddd;
+            transition: 0.3s;
+        }
+        .badge-item.unlocked .badge-icon { background: #FFD700; color: white; border-color: #FFA000; box-shadow: 0 0 10px #FFD700; }
+        .badge-name { font-size: 0.6rem; font-weight: 600; color: #555; }
+
+        /* Profile Badges */
+        .profile-badges-container {
+            background: #fff; border-radius: 15px; padding: 15px; margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 2px dashed var(--primary-light);
+        }
+        .profile-badge-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .profile-badge-item { display: flex; flex-direction: column; align-items: center; opacity: 0.3; transition: 0.3s; }
+        .profile-badge-item.unlocked { opacity: 1; }
+        .profile-badge-item div { width: 40px; height: 40px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; font-size: 1rem; margin-bottom: 5px; }
+        .profile-badge-item.unlocked div { background: #FFD700; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .profile-badge-item span { font-size: 0.55rem; text-align: center; line-height: 1.1; color: #666; }
+
+        /* ================= 5. MODAL & CONTENT ================= */
+        .modal-page {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #FFF5F7; z-index: 200; display: none; flex-direction: column;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateZ(0);
+        }
+        .modal-page.active { display: flex; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header { padding: 15px 20px; background: white; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10; }
+        .modal-body { flex: 1; overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; }
+
+        .char-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .char-card {
+            background: white; border-radius: 10px; padding: 10px 5px; text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); cursor: pointer; position: relative; transition: transform 0.2s;
+        }
+        .char-card:active { transform: scale(0.95); }
+        .char-card span { font-family: 'Noto Sans JP', sans-serif; font-weight: bold; display: block; }
+        .jp-main { font-size: 1.3rem; color: var(--primary-dark); }
+        .jp-sub { font-size: 0.7rem; color: #999; }
+        
+        /* TTS Button Style - FIXED */
+        .tts-btn-list {
+            position: absolute; top: 15px; right: 15px;
+            width: 30px; height: 30px; background: var(--primary); color: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+        /* FIX: Ensure text doesn't overlap button */
+        .lc-top { 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 5px; 
+            padding-right: 45px; /* Space for button */
+        }
+        .lc-top h4 { font-family: 'Noto Sans JP'; font-size: 1.3rem; color: var(--primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lc-top p { font-size: 0.8rem; color: #888; font-weight: bold; background: var(--primary-light); padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+
+        .list-card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); border-left: 4px solid var(--primary); position: relative; }
+        .lc-desc { font-size: 0.9rem; color: #555; margin-bottom: 5px; }
+        .lc-ex { font-size: 0.85rem; color: var(--primary-dark); font-style: italic; font-weight: 600; background: rgba(255, 143, 163, 0.1); padding: 5px; border-radius: 5px; }
+        .search-bar { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 15px; font-family: inherit; }
+
+        /* JLPT Exam UI */
+        .exam-timer {
+            background: #333; color: #fff; text-align: center; padding: 10px; font-weight: bold; font-family: monospace; font-size: 1.2rem; border-radius: 10px; margin-bottom: 20px;
+            display: flex; justify-content: space-around; align-items: center;
+        }
+        .exam-timer i { color: var(--primary); }
+
+        /* Quiz UI */
+        .quiz-box { background: white; padding: 20px; border-radius: 20px; text-align: center; box-shadow: var(--shadow); }
+        .quiz-q { font-family: 'Noto Sans JP'; font-size: 3rem; margin: 30px 0; font-weight: 900; }
+        .quiz-opt { display: grid; grid-template-columns:1fr 1fr; gap: 10px; }
+        .opt-btn { padding: 15px; border: 2px solid #eee; background: white; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s;}
+        .opt-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+        .opt-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+        /* BGM Control */
+        .bgm-control { display: flex; align-items: center; justify-content: space-between; background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; }
+        .play-btn { width: 35px; height: 35px; background: var(--primary); color: white; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .save-btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* ================= UPDATED WRITING SECTION ================= */
+        #modal-char-detail { background: rgba(255, 240, 243, 0.98); }
+        .char-display-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .char-info-overlay { margin-top: 20px; text-align: center; }
+        
+        /* Container for Modes */
+        .mode-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        /* --- MODE 1: ANIMATION SVG --- */
+        .writing-svg { 
+            width: 250px; height: 250px; overflow: visible; position: absolute; top: 15px; z-index: 5; pointer-events: none; 
+        }
+        .writing-text { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; fill: transparent; stroke: var(--primary-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .writing-bg { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; fill: rgba(0,0,0,0.05); stroke: none; }
+        .writing-fill-anim { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; fill: var(--primary-dark); stroke: none; opacity: 0; transition: opacity 0.5s ease; }
+        .writing-fill-anim.show { opacity: 0.2; }
+        @keyframes strokeDraw { to { stroke-dashoffset: 0; } }
+        
+        /* --- MODE 2: WRITING CANVAS --- */
+        /* The White Box Container */
+        #writing-area-box {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none; /* Hidden by default */
+            top: 15px;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        /* The Shadow Guide (Behind Canvas) */
+        #writing-guide-char {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Noto Sans JP', sans-serif;
+            font-weight: 900;
+            font-size: 180px; /* Large font to fit box */
+            color: rgba(0, 0, 0, 0.1); /* Very faint shadow */
+            pointer-events: none;
+            z-index: 1;
+            line-height: 1;
+        }
+
+        /* The Actual Canvas (On top of shadow) */
+        #writing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2; /* Above shadow */
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Controls */
+        .canvas-controls {
+            display: flex; gap: 10px; z-index: 20; width: 100%; justify-content: center; flex-wrap: wrap;
+        }
+        .canvas-btn {
+            padding: 8px 15px; border: none; font-size: 0.8rem; font-weight: bold; cursor: pointer; border-radius: 20px;
+            display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s;
+        }
+        .btn-replay { background: var(--primary); color: white; }
+        .btn-write-mode { background: #e3f2fd; color: #1565c0; }
+        .btn-clear { background: #ffcccc; color: #d32f2f; }
+        .btn-back { background: #eeeeee; color: #555; }
+
+        .big-romaji { font-size: 2rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 5px;}
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgm-player" loop src="https://res.cloudinary.com/dvfy70eop/video/upload/v1768837875/bgm_vqphuf.mp3"></audio>
+    <canvas id="sakura-canvas"></canvas>
+
+    <div class="app-wrapper">
+        
+        <!-- Header -->
+        <header id="app-header">
+            <div class="header-title">
+                <h2 id="page-title">Home</h2>
+                <p id="page-subtitle">Xamz Japanese Learn v5.5</p>
+            </div>
+            <div class="header-logo">
+                <i class="fas fa-torii-gate"></i>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- 1. HOME TAB -->
+            <section id="tab-home" class="page active">
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <h3 data-i18n="welcome">Konnichiwa! 👋</h3>
+                        <p data-i18n="subtitle">Siap belajar Bahasa Jepang hari ini?</p>
+                    </div>
+                </div>
+                <h4 style="margin-bottom: 15px; color: var(--text-dark);" data-i18n="material">Materi Belajar</h4>
+                <div class="menu-grid">
+                    <div class="feature-card" onclick="openModal('modal-hiragana')"><i class="fas fa-scroll"></i><h4>Hiragana</h4></div>
+                    <div class="feature-card" onclick="openModal('modal-katakana')"><i class="fas fa-font"></i><h4>Katakana</h4></div>
+                    <div class="feature-card" onclick="openModal('modal-kanji')"><i class="fas fa-book-open"></i><h4>Kanji N5</h4></div>
+                    <div class="feature-card" onclick="openModal('modal-kotoba')"><i class="fas fa-language"></i><h4>Kotoba N5</h4></div>
+                    <div class="feature-card" onclick="openModal('modal-verbs')"><i class="fas fa-running"></i><h4>Kata Kerja</h4></div>
+                    <div class="feature-card" onclick="openModal('modal-particles')"><i class="fas fa-link"></i><h4>Partikel</h4></div>
+                    <div class="feature-card" style="grid-column: span 2; display:flex; align-items:center; justify-content:space-between;" onclick="openModal('modal-quiz-setup')">
+                        <div style="text-align:left;">
+                            <h4 style="font-size:1.1rem; color:var(--primary-dark);">Quiz Challenge</h4>
+                            <span style="font-size:0.7rem;">Uji kemampuanmu sekarang!</span>
+                        </div>
+                        <i class="fas fa-gamepad" style="color:var(--primary); font-size:2rem; margin:0;"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. STATUS TAB -->
+            <section id="tab-status" class="page">
+                <div class="status-card daily-login" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color:white; text-align:center;">
+                    <h4 data-i18n="daily">Daily Login</h4>
+                    <div style="font-size:2.5rem; font-weight:bold; margin:10px 0;" id="streak-val">0</div>
+                    <p style="margin-bottom:10px; font-size:0.8rem;" data-i18n="streak">Hari beruntun</p>
+                    <button class="login-btn" id="btn-checkin" onclick="checkIn()" style="background:white; color:var(--primary-dark); border:none; padding:8px 20px; border-radius:20px; font-weight:bold; transition:0.2s; cursor:pointer;">Check In</button>
+                </div>
+
+                <div class="status-card">
+                    <h4 style="margin-bottom:15px;" data-i18n="stats">Statistik Belajar</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div style="font-size:1.5rem; font-weight:800; color:var(--primary-dark);" id="total-score">0</div>
+                            <div style="font-size:0.8rem; color:var(--text-light);">Total Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div style="font-size:1.5rem; font-weight:800; color:var(--primary-dark);" id="quiz-count">0</div>
+                            <div style="font-size:0.8rem; color:var(--text-light);">Quiz Done</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <div class="progress-section">
+                        <h4>Progres Materi Harian <small>(Reset Pagi)</small></h4>
+                        <div class="skill-bar">
+                            <div class="skill-info"><span>Hiragana</span><span id="prog-hiragana-val">0%</span></div>
+                            <div class="progress-track"><div class="progress-fill" id="prog-hiragana" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-info"><span>Katakana</span><span id="prog-katakana-val">0%</span></div>
+                            <div class="progress-track"><div class="progress-fill" id="prog-katakana" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-info"><span>Kanji N5</span><span id="prog-kanji-val">0%</span></div>
+                            <div class="progress-track"><div class="progress-fill" id="prog-kanji" style="width: 0%;"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-info"><span>Kotoba N5</span><span id="prog-kotoba-val">0%</span></div>
+                            <div class="progress-track"><div class="progress-fill" id="prog-kotoba" style="width: 0%;"></div></div>
+                        </div>
+                        <p style="font-size:0.7rem; color:#999; text-align:center; margin-top:10px;">10 Jawaban Benar = 100%</p>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h4 style="margin-bottom:15px;">Achievement List (30)</h4>
+                    <div class="badge-grid">
+                        <div class="badge-item" id="badge-first"><div class="badge-icon"><i class="fas fa-baby"></i></div><span class="badge-name">First Step</span></div>
+                        <div class="badge-item" id="badge-score100"><div class="badge-icon"><i class="fas fa-star"></i></div><span class="badge-name">100 Poin</span></div>
+                        <div class="badge-item" id="badge-streak5"><div class="badge-icon"><i class="fas fa-fire"></i></div><span class="badge-name">Loyal 5 Day</span></div>
+                        <div class="badge-item" id="badge-master"><div class="badge-icon"><i class="fas fa-crown"></i></div><span class="badge-name">Quiz Master</span></div>
+                        <div class="badge-item" id="badge-hiragana"><div class="badge-icon"><i class="fas fa-scroll"></i></div><span class="badge-name">Hiragana Pro</span></div>
+                        <div class="badge-item" id="badge-kanji"><div class="badge-icon"><i class="fas fa-book-open"></i></div><span class="badge-name">Kanji Lover</span></div>
+                        <div class="badge-item" id="badge-score500"><div class="badge-icon"><i class="fas fa-trophy"></i></div><span class="badge-name">High Scorer</span></div>
+                        <div class="badge-item" id="badge-kotoba"><div class="badge-icon"><i class="fas fa-language"></i></div><span class="badge-name">Vocab Master</span></div>
+                        <div class="badge-item" id="badge-jlpt"><div class="badge-icon"><i class="fas fa-certificate"></i></div><span class="badge-name">JLPT N5</span></div>
+                        <div class="badge-item" id="badge-verbmaster"><div class="badge-icon"><i class="fas fa-running"></i></div><span class="badge-name">Verb Sensei</span></div>
+                        <div class="badge-item" id="badge-grammar"><div class="badge-icon"><i class="fas fa-spell-check"></i></div><span class="badge-name">Grammar King</span></div>
+                        <div class="badge-item" id="badge-speed"><div class="badge-icon"><i class="fas fa-bolt"></i></div><span class="badge-name">Speed Learner</span></div>
+                        <div class="badge-item" id="badge-score1000"><div class="badge-icon"><i class="fas fa-dragon"></i></div><span class="badge-name">N5 Hero</span></div>
+                        <div class="badge-item" id="badge-score2000"><div class="badge-icon"><i class="fas fa-medal"></i></div><span class="badge-name">Grand Master</span></div>
+                        <div class="badge-item" id="badge-loyal30"><div class="badge-icon"><i class="fas fa-heart"></i></div><span class="badge-name">Dedicated 30</span></div>
+                        <div class="badge-item" id="badge-bookworm"><div class="badge-icon"><i class="fas fa-book"></i></div><span class="badge-name">Bookworm</span></div>
+                        <div class="badge-item" id="badge-katakana"><div class="badge-icon"><i class="fas fa-font"></i></div><span class="badge-name">Katakana Pro</span></div>
+                        <div class="badge-item" id="badge-gold"><div class="badge-icon"><i class="fas fa-coins"></i></div><span class="badge-name">Rich Learner</span></div>
+                        <div class="badge-item" id="badge-daily"><div class="badge-icon"><i class="fas fa-calendar-check"></i></div><span class="badge-name">Routine</span></div>
+                        <div class="badge-item" id="badge-perfect"><div class="badge-icon"><i class="fas fa-check-double"></i></div><span class="badge-name">Perfect Score</span></div>
+                        <div class="badge-item" id="badge-earlybird"><div class="badge-icon"><i class="fas fa-sun"></i></div><span class="badge-name">Early Bird</span></div>
+                        <div class="badge-item" id="badge-nightowl"><div class="badge-icon"><i class="fas fa-moon"></i></div><span class="badge-name">Night Owl</span></div>
+                        <div class="badge-item" id="badge-social"><div class="badge-icon"><i class="fas fa-users"></i></div><span class="badge-name">Social</span></div>
+                        <div class="badge-item" id="badge-writer"><div class="badge-icon"><i class="fas fa-pen-fancy"></i></div><span class="badge-name">Writer</span></div>
+                        <div class="badge-item" id="badge-listener"><div class="badge-icon"><i class="fas fa-headphones-alt"></i></div><span class="badge-name">Listener</span></div>
+                        <div class="badge-item" id="badge-explorer"><div class="badge-icon"><i class="fas fa-compass"></i></div><span class="badge-name">Explorer</span></div>
+                        <div class="badge-item" id="badge-scholar"><div class="badge-icon"><i class="fas fa-graduation-cap"></i></div><span class="badge-name">Scholar</span></div>
+                        <div class="badge-item" id="badge-legend"><div class="badge-icon"><i class="fas fa-landmark"></i></div><span class="badge-name">Legend</span></div>
+                        <div class="badge-item" id="badge-star2"><div class="badge-icon"><i class="fas fa-star"></i></div><span class="badge-name">Rising Star</span></div>
+                        <div class="badge-item" id="badge-star3"><div class="badge-icon"><i class="fas fa-star"></i></div><span class="badge-name">Super Star</span></div>
+                        <div class="badge-item" id="badge-star4"><div class="badge-icon"><i class="fas fa-star"></i></div><span class="badge-name">Ultra Star</span></div>
+                        <div class="badge-item" id="badge-final"><div class="badge-icon"><i class="fas fa-flag-checkered"></i></div><span class="badge-name">Finisher</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ABOUT TAB -->
+            <section id="tab-about" class="page">
+                <div class="status-card" style="text-align:center;">
+                    <div style="width:100px; height:100px; background:linear-gradient(45deg, var(--primary), var(--primary-dark)); border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; font-size:3rem; color:white; border:4px solid white; box-shadow:0 5px 15px rgba(255,77,109,0.4);">
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                    <h3 style="color:var(--text-dark);">Xamz Forensic</h3>
+                    <p style="color:var(--primary); font-weight:bold;">Developer & Creator</p>
+                    <p style="font-size:0.85rem; color:#777; margin:15px 0; line-height:1.6;" data-i18n="bio">Pencinta budaya Jepang dan pengembang aplikasi pembelajaran.</p>
+                    <a href="https://wa.me/6283836678344" class="contact-btn" style="display:block; width:100%; padding:12px; background:#25D366; color:white; text-align:center; border-radius:10px; text-decoration:none; margin-bottom:10px; font-weight:bold;">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="mailto:xamzjapanese@gmail.com" class="contact-btn" style="display:block; width:100%; padding:12px; background:#EA4335; color:white; text-align:center; border-radius:10px; text-decoration:none; margin-bottom:10px; font-weight:bold;">
+                        <i class="fas fa-envelope"></i> Email
+                    </a>
+                </div>
+
+                <!-- WAKIL DEVELOPER / IRRYOU -->
+                <div class="status-card" style="text-align:center;">
+                    <div style="width:100px; height:100px; background:linear-gradient(45deg, #43C6AC, #191654); border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; font-size:3rem; color:white; border:4px solid white; box-shadow:0 5px 15px rgba(0,0,0,0.3);">
+                        <i class="fas fa-user-ninja"></i>
+                    </div>
+                    <h3 style="color:var(--text-dark);">Irryou</h3>
+                    <p style="color:#191654; font-weight:bold;">Partner & Support</p>
+                    <p style="font-size:0.85rem; color:#777; margin:15px 0; line-height:1.6;">Partner resmi pengembang aplikasi. Siap membantu jika terjadi kendala teknis atau kerjasama.</p>
+                    <a href="https://wa.me/6283873764589" class="contact-btn" style="display:block; width:100%; padding:12px; background:#25D366; color:white; text-align:center; border-radius:10px; text-decoration:none; margin-bottom:10px; font-weight:bold;">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="mailto:irryou@gmail.com" class="contact-btn" style="display:block; width:100%; padding:12px; background:#EA4335; color:white; text-align:center; border-radius:10px; text-decoration:none; font-weight:bold;">
+                        <i class="fas fa-envelope"></i> Email
+                    </a>
+                </div>
+
+                <div class="status-card" style="text-align: left;">
+                    <h4>Tentang Aplikasi</h4>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 10px; line-height: 1.6;">
+                        Versi: 5.5 (Writing Practice)<br>
+                        Platform: Web App (Mobile First)<br>
+                        Fitur: Daily Progress, Verbs Masu Form, Particles, Writing Animation, Profile Showcase, JLPT Exam.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 4. ACCOUNT TAB -->
+            <section id="tab-account" class="page">
+                <div class="status-card">
+                    <div class="profile-header">
+                        <div class="profile-img-box" id="profile-display-img" style="background-image: url('https://cdn-icons-png.flaticon.com/512/149/149071.png');">
+                            <div class="profile-edit-btn" onclick="openModal('modal-edit-profile')"><i class="fas fa-pen"></i></div>
+                        </div>
+                        <h3 id="profile-display-name" style="color:var(--text-dark);">Guest User</h3>
+                        <p style="font-size:0.8rem; color:#888;">Local Account (Saved)</p>
+                    </div>
+
+                    <!-- MAILBOX -->
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.9rem; font-weight:bold; color:var(--text-dark);">
+                            <i class="fas fa-envelope-open-text" style="color:var(--primary)"></i> Pesan Developer
+                        </h4>
+                        <div id="mail-container" class="mail-list"></div>
+                    </div>
+
+                    <!-- Profile Badges Showcase -->
+                    <div class="profile-badges-container">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--text-dark); text-align:center;">My Achievements</h4>
+                        <div class="profile-badge-grid" id="profile-badge-grid-container">
+                            <!-- Badges injected via JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="menu-list-item" onclick="openSettings()" style="margin-top:15px;">
+                        <div class="menu-label">
+                            <div class="menu-icon"><i class="fas fa-cog"></i></div>
+                            <span data-i18n="settings">Settings</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+                    </div>
+                    <div class="menu-list-item" onclick="resetProgress()">
+                        <div class="menu-label">
+                            <div class="menu-icon" style="background:#ffebee; color:#c62828;"><i class="fas fa-trash"></i></div>
+                            <span data-i18n="reset">Reset Data</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color:#ccc;"></i>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="switchTab('home', this)"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="#" class="nav-item" onclick="switchTab('status', this)"><i class="fas fa-chart-pie"></i><span>Status</span></a>
+            <a href="#" class="nav-item" onclick="switchTab('about', this)"><i class="fas fa-info-circle"></i><span>About</span></a>
+            <a href="#" class="nav-item" onclick="switchTab('account', this)"><i class="fas fa-user-circle"></i><span>Account</span></a>
+        </nav>
+
+        <!-- MODALS -->
+
+        <!-- EDIT PROFILE -->
+        <div id="modal-edit-profile" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-edit-profile')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Edit Profil</h3>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <div class="profile-img-box" id="preview-profile-img" style="width:120px; height:120px; margin:0 auto 20px; background-image: url('https://cdn-icons-png.flaticon.com/512/149/149071.png');"></div>
+                <input type="file" id="input-profile-pic" accept="image/*" style="display:none" onchange="previewImage(this)">
+                <button onclick="document.getElementById('input-profile-pic').click()" style="background:#eee; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-size:0.9rem; margin-bottom:20px;"><i class="fas fa-camera"></i> Ganti Foto</button>
+                <div style="text-align:left;">
+                    <label style="font-size:0.8rem; font-weight:bold; color:#555;">Nama Pengguna</label>
+                    <input type="text" id="input-profile-name" placeholder="Masukkan nama anda...">
+                </div>
+                <button class="save-btn" onclick="saveProfile()">Simpan Perubahan</button>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="modal-settings" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-settings')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3 data-i18n="settings">Settings</h3>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <div class="setting-title">Bahasa / Language</div>
+                    <div class="lang-switch">
+                        <div class="lang-indicator" id="lang-indicator"></div>
+                        <div class="lang-btn active" onclick="setLang('id')">Indonesia</div>
+                        <div class="lang-btn" onclick="setLang('en')">English</div>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <div class="setting-title">Warna Tema / Theme Color</div>
+                    <div class="color-grid">
+                        <div class="color-circle selected" style="background:#FF8FA3;" onclick="setTheme('pink', this)"></div>
+                        <div class="color-circle" style="background:#90CAF9;" onclick="setTheme('blue', this)"></div>
+                        <div class="color-circle" style="background:#EF9A9A;" onclick="setTheme('red', this)"></div>
+                        <div class="color-circle" style="background:#FFF176;" onclick="setTheme('yellow', this)"></div>
+                        <div class="color-circle" style="background:#A5D6A7;" onclick="setTheme('green', this)"></div>
+                        <div class="color-circle" style="background:#CE93D8;" onclick="setTheme('purple', this)"></div>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <div class="setting-title">Audio</div>
+                    <div class="bgm-control">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <button id="btn-bgm-toggle" class="play-btn" onclick="toggleBGM()"><i class="fas fa-play"></i></button>
+                            <div><span style="font-weight:bold;">BGM</span><br><small style="color:#888;">Background Music</small></div>
+                        </div>
+                    </div>
+                    <div class="volume-row">
+                        <i class="fas fa-music"></i>
+                        <input type="range" min="0" max="1" step="0.1" value="0.5" oninput="setVol('bgm', this.value)">
+                    </div>
+                    <div class="volume-row">
+                        <i class="fas fa-volume-up"></i>
+                        <input type="range" min="0" max="1" step="0.1" value="0.8" oninput="setVol('sfx', this.value)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HIRAGANA -->
+        <div id="modal-hiragana" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-hiragana')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Hiragana</h3>
+            </div>
+            <div class="modal-body" id="content-hiragana"></div>
+        </div>
+
+        <!-- KATAKANA -->
+        <div id="modal-katakana" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-katakana')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Katakana</h3>
+            </div>
+            <div class="modal-body" id="content-katakana"></div>
+        </div>
+
+        <!-- KANJI -->
+        <div id="modal-kanji" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-kanji')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Kanji N5</h3>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="search-bar" id="search-kanji" placeholder="Search...">
+                <div id="list-kanji"></div>
+            </div>
+        </div>
+
+        <!-- KOTOBA -->
+        <div id="modal-kotoba" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-kotoba')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Kotoba N5</h3>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="search-bar" id="search-kotoba" placeholder="Search...">
+                <div id="list-kotoba"></div>
+            </div>
+        </div>
+
+        <!-- VERBS -->
+        <div id="modal-verbs" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-verbs')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Kata Kerja N5 (Masu)</h3>
+            </div>
+            <div class="modal-body">
+                <div id="list-verbs"></div>
+            </div>
+        </div>
+
+        <!-- PARTICLES -->
+        <div id="modal-particles" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-particles')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3 data-i18n="particles">Partikel (Joshi)</h3>
+            </div>
+            <div class="modal-body">
+                <div id="list-particles"></div>
+            </div>
+        </div>
+
+        <!-- QUIZ SETUP -->
+        <div id="modal-quiz-setup" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-quiz-setup')"><i class="fas fa-arrow-left" style="color:var(--primary-dark)"></i></button>
+                <h3>Mode Quiz</h3>
+            </div>
+            <div class="modal-body">
+                <div class="menu-grid">
+                    <div class="feature-card" onclick="startQuiz('hiragana')"><i class="fas fa-scroll"></i><h4>Hiragana</h4></div>
+                    <div class="feature-card" onclick="startQuiz('katakana')"><i class="fas fa-font"></i><h4>Katakana</h4></div>
+                    <div class="feature-card" onclick="startQuiz('kanji')"><i class="fas fa-book-open"></i><h4>Kanji</h4></div>
+                    <div class="feature-card" onclick="startQuiz('kotoba')"><i class="fas fa-language"></i><h4>Kotoba</h4></div>
+                    <!-- JLPT BUTTON -->
+                    <div class="feature-card" onclick="startJLPTExam()" style="grid-column: span 2; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; border: 2px solid #fff;">
+                        <div style="display:flex; align-items:center; justify-content:center; gap:15px;">
+                            <i class="fas fa-certificate" style="color:#FFD700; font-size:2.5rem;"></i>
+                            <div style="text-align:left;">
+                                <h4 style="color:white; font-size:1.1rem; margin:0;">Tes JLPT N5</h4>
+                                <span style="font-size:0.7rem; color:#eee;">80 Soal | 50 Menit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JLPT EXAM RUN -->
+        <div id="modal-jlpt-run" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeJLPT()"><i class="fas fa-times" style="color:var(--primary-dark)"></i></button>
+                <h3>Tes JLPT N5</h3>
+            </div>
+            <div class="modal-body">
+                <div class="exam-timer">
+                    <div><i class="fas fa-clock"></i></div>
+                    <div id="jlpt-timer-display">50:00</div>
+                    <div id="jlpt-progress" style="font-size:0.8rem; color:#aaa;">1 / 80</div>
+                </div>
+                <div class="quiz-box">
+                    <div style="font-size:0.8rem; color:#888; margin-bottom:5px;" id="jlpt-cat-label">Kategori</div>
+                    <div class="quiz-q" id="jlpt-q-text">?</div>
+                    <div class="quiz-opt" id="jlpt-q-opts"></div>
+                    <button id="jlpt-next-btn" style="display:none; margin-top:20px; background:var(--primary); color:white; border:none; padding:12px; border-radius:10px; width:100%;" onclick="nextJLPTQ()">Lanjut</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NORMAL QUIZ RUN -->
+        <div id="modal-quiz-run" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeQuiz()"><i class="fas fa-times" style="color:var(--primary-dark)"></i></button>
+                <h3>Quiz <span id="q-mode-txt"></span></h3>
+                <span style="margin-left:auto; font-weight:bold; color:var(--primary);">Score: <span id="current-score">0</span></span>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; justify-content:center;">
+                <div class="quiz-box">
+                    <div class="quiz-q" id="q-text">?</div>
+                    <div class="quiz-opt" id="q-opts"></div>
+                    <button id="next-q-btn" style="display:none; margin-top:20px; background:var(--primary); color:white; border:none; padding:12px; border-radius:10px; width:100%;" onclick="nextQuizQ()">Lanjut</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAR DETAIL & WRITING PRACTICE (UPDATED) -->
+        <div id="modal-char-detail" class="modal-page">
+            <div class="modal-header">
+                <button onclick="closeModal('modal-char-detail')"><i class="fas fa-times" style="color:var(--primary-dark)"></i></button>
+                <h3>Detail Huruf</h3>
+            </div>
+            
+            <div class="modal-body char-display-area">
+                <div class="mode-container">
+                    
+                    <!-- 1. ANIMATION MODE (SVG) -->
+                    <div id="view-animation" style="position: absolute; width: 100%; height: 100%; display: block;">
+                        <svg class="writing-svg" viewBox="0 0 100 100">
+                            <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="80" class="writing-bg" id="anim-bg-char">あ</text>
+                            <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="80" class="writing-text" id="anim-stroke-char">あ</text>
+                            <text x="50%" y="50%" text-anchor="middle" dy=".3em" font-size="80" class="writing-fill-anim" id="anim-fill-char">あ</text>
+                        </svg>
+                    </div>
+
+                    <!-- 2. WRITING MODE (Canvas + Shadow Guide) -->
+                    <div id="writing-area-box">
+                        <!-- Shadow Guide (Background Text) -->
+                        <div id="writing-guide-char">あ</div>
+                        <!-- Drawing Canvas (Foreground) -->
+                        <canvas id="writing-canvas" width="250" height="250"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- DYNAMIC BUTTONS -->
+                <div class="canvas-controls" id="controls-anim-mode">
+                    <button class="canvas-btn btn-replay" onclick="replayWritingAnim()">
+                        <i class="fas fa-redo"></i> Ulangi Animasi
+                    </button>
+                    <button class="canvas-btn btn-write-mode" onclick="switchToWritingMode()">
+                        <i class="fas fa-pencil-alt"></i> Latihan Menulis
+                    </button>
+                </div>
+
+                <div class="canvas-controls" id="controls-write-mode" style="display: none;">
+                    <button class="canvas-btn btn-clear" onclick="clearCanvas()">
+                        <i class="fas fa-eraser"></i> Hapus
+                    </button>
+                    <button class="canvas-btn btn-back" onclick="switchToAnimationMode()">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+
+                <div class="char-info-overlay">
+                    <div class="big-romaji" id="anim-romaji">A</div>
+                    <p style="color:#888; margin-top:5px; font-size:0.85rem;">Hiragana / Katakana</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ================= 1. DATA (FULL) ================= */
+        const hiraganaData = [
+            {c:'あ',r:'a'}, {c:'い',r:'i'}, {c:'う',r:'u'}, {c:'え',r:'e'}, {c:'お',r:'o'},
+            {c:'か',r:'ka'}, {c:'き',r:'ki'}, {c:'く',r:'ku'}, {c:'け',r:'ke'}, {c:'こ',r:'ko'},
+            {c:'さ',r:'sa'}, {c:'し',r:'shi'}, {c:'す',r:'su'}, {c:'せ',r:'se'}, {c:'そ',r:'so'},
+            {c:'た',r:'ta'}, {c:'ち',r:'chi'}, {c:'つ',r:'tsu'}, {c:'て',r:'te'}, {c:'と',r:'to'},
+            {c:'な',r:'na'}, {c:'に',r:'ni'}, {c:'ぬ',r:'nu'}, {c:'ね',r:'ne'}, {c:'の',r:'no'},
+            {c:'は',r:'ha'}, {c:'ひ',r:'hi'}, {c:'ふ',r:'fu'}, {c:'へ',r:'he'}, {c:'ほ',r:'ho'},
+            {c:'ま',r:'ma'}, {c:'み',r:'mi'}, {c:'む',r:'mu'}, {c:'め',r:'me'}, {c:'も',r:'mo'},
+            {c:'や',r:'ya'}, {c:'ゆ',r:'yu'}, {c:'よ',r:'yo'},
+            {c:'ら',r:'ra'}, {c:'り',r:'ri'}, {c:'る',r:'ru'}, {c:'れ',r:'re'}, {c:'ろ',r:'ro'},
+            {c:'わ',r:'wa'}, {c:'を',r:'wo'}, {c:'ん',r:'n'},
+            {c:'が',r:'ga'}, {c:'ぎ',r:'gi'}, {c:'ぐ',r:'gu'}, {c:'げ',r:'ge'}, {c:'ご',r:'go'},
+            {c:'ざ',r:'za'}, {c:'じ',r:'ji'}, {c:'ず',r:'zu'}, {c:'ぜ',r:'ze'}, {c:'ぞ',r:'zo'},
+            {c:'だ',r:'da'}, {c:'ぢ',r:'ji'}, {c:'づ',r:'zu'}, {c:'で',r:'de'}, {c:'ど',r:'do'},
+            {c:'ば',r:'ba'}, {c:'び',r:'bi'}, {c:'ぶ',r:'bu'}, {c:'べ',r:'be'}, {c:'ぼ',r:'bo'},
+            {c:'きゃ',r:'kya'}, {c:'きゅ',r:'kyu'}, {c:'きょ',r:'kyo'},
+            {c:'しゃ',r:'sha'}, {c:'しゅ',r:'shu'}, {c:'しょ',r:'sho'},
+            {c:'ちゃ',r:'cha'}, {c:'ちゅ',r:'chu'}, {c:'ちょ',r:'cho'},
+            {c:'にゃ',r:'nya'}, {c:'にゅ',r:'nyu'}, {c:'にょ',r:'nyo'},
+        ];
+        const katakanaData = [
+            {c:'ア',r:'a'}, {c:'イ',r:'i'}, {c:'ウ',r:'u'}, {c:'エ',r:'e'}, {c:'オ',r:'o'},
+            {c:'カ',r:'ka'}, {c:'キ',r:'ki'}, {c:'ク',r:'ku'}, {c:'ケ',r:'ke'}, {c:'コ',r:'ko'},
+            {c:'サ',r:'sa'}, {c:'シ',r:'shi'}, {c:'ス',r:'su'}, {c:'セ',r:'se'}, {c:'ソ',r:'so'},
+            {c:'タ',r:'ta'}, {c:'チ',r:'chi'}, {c:'ツ',r:'tsu'}, {c:'テ',r:'te'}, {c:'ト',r:'to'},
+            {c:'ナ',r:'na'}, {c:'ニ',r:'ni'}, {c:'ヌ',r:'nu'}, {c:'ネ',r:'ne'}, {c:'ノ',r:'no'},
+            {c:'ハ',r:'ha'}, {c:'ヒ',r:'hi'}, {c:'フ',r:'fu'}, {c:'ヘ',r:'he'}, {c:'ホ',r:'ho'},
+            {c:'マ',r:'ma'}, {c:'ミ',r:'mi'}, {c:'ム',r:'mu'}, {c:'メ',r:'me'}, {c:'モ',r:'mo'},
+            {c:'ヤ',r:'ya'}, {c:'ユ',r:'yu'}, {c:'ヨ',r:'yo'},
+            {c:'ラ',r:'ra'}, {c:'リ',r:'ri'}, {c:'ル',r:'ru'}, {c:'レ',r:'re'}, {c:'ロ',r:'ro'},
+            {c:'ワ',r:'wa'}, {c:'ヲ',r:'wo'}, {c:'ン',r:'n'},
+            {c:'ガ',r:'ga'}, {c:'ギ',r:'gi'}, {c:'グ',r:'gu'}, {c:'ゲ',r:'ge'}, {c:'ゴ',r:'go'},
+            {c:'ザ',r:'za'}, {c:'ジ',r:'ji'}, {c:'ズ',r:'zu'}, {c:'ゼ',r:'ze'}, {c:'ゾ',r:'zo'},
+            {c:'ダ',r:'da'}, {c:'ヂ',r:'ji'}, {c:'ヅ',r:'zu'}, {c:'デ',r:'de'}, {c:'ド',r:'do'},
+            {c:'バ',r:'ba'}, {c:'ビ',r:'bi'}, {c:'ブ',r:'bu'}, {c:'ベ',r:'be'}, {c:'ボ',r:'bo'},
+            {c:'キャ',r:'kya'}, {c:'キュ',r:'kyu'}, {c:'キョ',r:'kyo'},
+            {c:'シャ',r:'sha'}, {c:'シュ',r:'shu'}, {c:'ショ',r:'sho'},
+            {c:'チャ',r:'cha'}, {c:'チュ',r:'chu'}, {c:'チョ',r:'cho'},
+            {c:'ニャ',r:'nya'}, {c:'ニュ',r:'nyu'}, {c:'ニョ',r:'nyo'},
+        ];
+        const particleData = [
+            { p: 'は (wa)', r: 'wa', id: 'Penanda Topik. Menandai apa yang sedang dibicarakan.', en: 'Topic Marker. Marks topic of sentence.', ex_id: 'Watashi wa gakusei desu. (Saya adalah murid)', ex_en: 'Watashi wa gakusei desu. (I am a student)' },
+            { p: 'が (ga)', r: 'ga', id: 'Penanda Subjek. Menekankan siapa pelakunya.', en: 'Subject Marker. Emphasizes subject.', ex_id: 'Dare ga kimashita ka? (Siapa yang datang?)', ex_en: 'Dare ga kimashita ka? (Who came?)' },
+            { p: 'を (o/wo)', r: 'wo', id: 'Penanda Objek. Menandai benda yang dipengaruhi oleh kata kerja.', en: 'Object Marker. Marks object of an action.', ex_id: 'Sakana wo tabemashita. (Saya memakan ikan)', ex_en: 'Sakana wo tabemashita. (I ate fish)' },
+            { p: 'に (ni)', r: 'ni', id: 'Penanda Arah/Waktu. Menuju lokasi atau pada waktu tertentu.', en: 'Direction/Time Marker. Towards a place or at a time.', ex_id: 'Toukyou ni ikimasu. (Pergi ke Tokyo)', ex_en: 'Toukyou ni ikimasu. (Go to Tokyo)' },
+            { p: 'で (de)', r: 'de', id: 'Penanda Lokasi Tindakan/Alat. Di mana sesuatu terjadi atau menggunakan apa.', en: 'Location of Action/Means. Where it happens or by what means.', ex_id: 'Basu de ikimasu. (Pergi naik Bus)', ex_en: 'Basu de ikimasu. (Go by bus)' },
+            { p: 'へ (e)', r: 'e', id: 'Penanda Arah. Menunjukkan arah tujuan.', en: 'Direction Marker. Towards a destination.', ex_id: 'Gakkou e ikimasu. (Pergi ke sekolah)', ex_en: 'Gakkou e ikimasu. (Go to school)' },
+            { p: 'の (no)', r: 'no', id: 'Penanda Kepemilikan. Sama seperti "punya" dalam bahasa Indonesia.', en: 'Possessive Marker. Like "apostrophe s" in English.', ex_id: 'Watashi no hon. (Buku saya)', ex_en: 'Watashi no hon. (My book)' },
+            { p: 'と (to)', r: 'to', id: 'Penanda "Dan" atau "Bersama".', en: '"And" or "With".', ex_id: 'Pan to miruku. (Roti dan susu)', ex_en: 'Pan to miruku. (Bread and milk)' },
+            { p: 'も (mo)', r: 'mo', id: 'Penanda "Juga" atau "Pun".', en: '"Also" or "Too".', ex_id: 'Watashi mo ikimasu. (Saya juga pergi)', ex_en: 'Watashi mo ikimasu. (I am going too)' },
+            { p: 'か (ka)', r: 'ka', id: 'Penanda Tanya. Mengubah kalimat menjadi pertanyaan.', en: 'Question Marker. Turns sentence into question.', ex_id: 'Nanji desu ka? (Jam berapa?)', ex_en: 'Nanji desu ka? (What time is it?)' },
+            { p: 'ね (ne)', r: 'ne', id: 'Penanda Persetujuan. Mencari kesepakatan.', en: 'Agreement Tag. Asking for agreement.', ex_id: 'Ii tenki desu ne. (Cuacanya bagus ya)', ex_en: 'Ii tenki desu ne. (Good weather, isn\'t it?)' },
+            { p: 'よ (yo)', r: 'yo', id: 'Penanda Penekanan. Memberi informasi baru.', en: 'Emphasis Tag. Emphasizing information.', ex_id: 'Chigaimasu yo. (Tidak sama lho!)', ex_en: 'Chigaimasu yo. (It\'s wrong, you know!)' },
+            { p: 'から (kara)', r: 'kara', id: 'Penanda Asal/Dari.', en: 'From marker.', ex_id: 'Nihon kara kimashita. (Datang dari Jepang)', ex_en: 'Nihon kara kimashita. (Came from Japan)' },
+            { p: 'まで (made)', r: 'made', id: 'Penanda Batas Akhir/Sampai.', en: 'Until marker.', ex_id: 'Sanji made ikimasu. (Pergi sampai jam 3)', ex_en: 'Sanji made ikimasu. (Go until 3 o\'clock)' },
+            { p: 'より (yori)', r: 'yori', id: 'Penanda Perbandingan (Dari).', en: 'Comparison marker (Than).', ex_id: 'Kore wa sore yom yasui desu. (Ini lebih murah dari itu)', ex_en: 'Kore wa sore yori yasui desu.' },
+            { p: 'や (ya)', r: 'ya', id: 'Penanda Daftar Tidak Lengkap (Dan... dll).', en: 'Non-exhaustive list (And).', ex_id: 'Enpitsu ya pen ga arimasu. (Ada pensil, pena, dll)', ex_en: 'Enpitsu ya pen ga arimasu.' },
+            { p: 'だけ (dake)', r: 'dake', id: 'Penanda Pembatas (Hanya).', en: 'Limitation marker (Only).', ex_id: 'Kore dake desu. (Hanya ini)', ex_en: 'Kore dake desu. (Only this)' },
+            { p: 'など (nado)', r: 'nado', id: 'Penanda "Dan lain-lain".', en: 'Et cetera marker.', ex_id: 'Nihongo nado wo benkyou shimasu.', ex_en: 'Nihongo nado wo benkyou shimasu.' },
+            { p: 'やっぱり (yappari)', r: 'yappari', id: 'Tetap / Memang (Sama).', en: 'As expected / After all.', ex_id: 'Yappari, suki desu.', ex_en: 'Yappari, suki desu.' },
+            { p: 'なんか (nanka)', r: 'nanka', id: 'Seperti / Sesuatu (Santai).', en: 'Kind of / Something (Casual).', ex_id: 'Nanka ii kangaeru.', ex_en: 'Nanka ii kangaeru.' },
+        ];
+        const verbData = [
+            {k:"行く",kn:"いく",m_id:"Pergi",m_en:"Go",m_m:"行きます (Ikimasu)"},
+            {k:"来る",kn:"くる",m_id:"Datang",m_en:"Come",m_m:"来ます (Kimasu)"},
+            {k:"帰る",kn:"かえる",m_id:"Pulang",m_en:"Return",m_m:"帰ります (Kaerimasu)"},
+            {k:"食べる",kn:"たべる",m_id:"Makan",m_en:"Eat",m_m:"食べます (Tabemasu)"},
+            {k:"飲む",kn:"のむ",m_id:"Minum",m_en:"Drink",m_m:"飲みます (Nomimasu)"},
+            {k:"見る",kn:"みる",m_id:"Melihat / Menonton",m_en:"See/Watch",m_m:"見ます (Mimasu)"},
+            {k:"聞く",kn:"きく",m_id:"Mendengar / Bertanya",m_en:"Hear/Ask",m_m:"聞きます (Kikimasu)"},
+            {k:"読む",kn:"よむ",m_id:"Membaca",m_en:"Read",m_m:"読みます (Yomimasu)"},
+            {k:"書く",kn:"かく",m_id:"Menulis",m_en:"Write",m_m:"書きます (Kakimasu)"},
+            {k:"話す",kn:"はなす",m_id:"Bicara",m_en:"Talk/Speak",m_m:"話します (Hanashimasu)"},
+            {k:"買う",kn:"かう",m_id:"Membeli",m_en:"Buy",m_m:"買います (Kaimasu)"},
+            {k:"寝る",kn:"ねる",m_id:"Tidur",m_en:"Sleep",m_m:"寝ます (Nemasu)"},
+            {k:"起きる",kn:"おきる",m_id:"Bangun",m_en:"Wake up",m_m:"起きます (Okimasu)"},
+            {k:"勉強する",kn:"べんきょうする",m_id:"Belajar",m_en:"Study",m_m:"勉強します (Benkyoushimasu)"},
+            {k:"仕事する",kn:"しごとする",m_id:"Bekerja",m_en:"Work",m_m:"仕事します (Shigotoshimasu)"},
+            {k:"会う",kn:"あう",m_id:"Bertemu",m_en:"Meet",m_m:"会います (Aimasu)"},
+            {k:"ある",kn:"ある",m_id:"Ada (benda mati)",m_en:"There is (inanimate)",m_m:"あります (Arimasu)"},
+            {k:"いる",kn:"いる",m_id:"Ada (makhluk hidup)",m_en:"There is (animate)",m_m:"います (Imasu)"},
+            {k:"遊ぶ",kn:"あそぶ",m_id:"Bermain",m_en:"Play",m_m:"遊びます (Asobimasu)"},
+            {k:"泳ぐ",kn:"およぐ",m_id:"Berenang",m_en:"Swim",m_m:"泳ぎます (Oyogimasu)"}
+        ];
+        const kanjiData = [
+            {k:"日",m_id:"Hari / Matahari",m_en:"Day / Sun"},{k:"一",m_id:"Satu",m_en:"One"},{k:"人",m_id:"Orang",m_en:"Person"},{k:"年",m_id:"Tahun",m_en:"Year"},{k:"大",m_id:"Besar",m_en:"Big"},{k:"本",m_id:"Buku / Asal",m_en:"Book"},{k:"中",m_id:"Tengah",m_en:"Middle"},{k:"二",m_id:"Dua",m_en:"Two"},{k:"会",m_id:"Pertemuan",m_en:"Meeting"},{k:"九",m_id:"Sembilan",m_en:"Nine"},{k:"十",m_id:"Sepuluh",m_en:"Ten"},{k:"入",m_id:"Masuk",m_en:"Enter"},{k:"八",m_id:"Delapan",m_en:"Eight"},{k:"三",m_id:"Tiga",m_en:"Three"},{k:"四",m_id:"Empat",m_en:"Four"},{k:"五",m_id:"Lima",m_en:"Five"},{k:"六",m_id:"Enam",m_en:"Six"},{k:"七",m_id:"Tujuh",m_en:"Seven"},{k:"出",m_id:"Keluar",m_en:"Exit"},{k:"見",m_id:"Lihat",m_en:"See"},{k:"月",m_id:"Bulan",m_en:"Month"},{k:"今",m_id:"Sekarang",m_en:"Now"},{k:"木",m_id:"Pohon",m_en:"Tree"},{k:"水",m_id:"Air",m_en:"Water"},{k:"火",m_id:"Api",m_en:"Fire"},{k:"金",m_id:"Emas / Uang",m_en:"Gold"},{k:"土",m_id:"Tanah",m_en:"Soil"},{k:"右",m_id:"Kanan",m_en:"Right"},{k:"左",m_id:"Kiri",m_en:"Left"},{k:"雨",m_id:"Hujan",m_en:"Rain"},{k:"円",m_id:"Yen",m_en:"Yen"},{k:"王",m_id:"Raja",m_en:"King"},{k:"音",m_id:"Suara",m_en:"Sound"},{k:"貝",m_id:"Kerang",m_en:"Shell"},{k:"下",m_id:"Bawah",m_en:"Under"},{k:"気",m_id:"Udara / Semangat",m_en:"Spirit"},{k:"車",m_id:"Mobil",m_en:"Car"},{k:"小",m_id:"Kecil",m_en:"Small"},{k:"早",m_id:"Cepat",m_en:"Early"},{k:"千",m_id:"Seribu",m_en:"1000"},{k:"川",m_id:"Sungai",m_en:"River"},{k:"上",m_id:"Atas",m_en:"Up"},{k:"天",m_id:"Langit",m_en:"Sky"},{k:"女",m_id:"Wanita",m_en:"Woman"},{k:"男",m_id:"Pria",m_en:"Man"},{k:"子",m_id:"Anak",m_en:"Child"},{k:"学",m_id:"Belajar",m_en:"Learn"},{k:"休",m_id:"Istirahat",m_en:"Rest"},{k:"先",m_id:"Depan",m_en:"Before"},{k:"名",m_id:"Nama",m_en:"Name"},{k:"夕",m_id:"Sore",m_en:"Evening"},{k:"花",m_id:"Bunga",m_en:"Flower"},{k:"白",m_id:"Putih",m_en:"White"},{k:"青",m_id:"Biru",m_en:"Blue"},{k:"森",m_id:"Hutan",m_en:"Forest"},{k:"耳",m_id:"Telinga",m_en:"Ear"},{k:"手",m_id:"Tangan",m_en:"Hand"},{k:"足",m_id:"Kaki",m_en:"Foot"},{k:"目",m_id:"Mata",m_en:"Eye"},{k:"新",m_id:"Baru",m_en:"New"},{k:"古",m_id:"Lama",m_en:"Old"},{k:"口",m_id:"Mulut",m_en:"Mouth"},{k:"田",m_id:"Sawah",m_en:"Field"},{k:"力",m_id:"Kekuatan",m_en:"Power"},{k:"書",m_id:"Menulis",m_en:"Write"},{k:"文",m_id:"Tulisan",m_en:"Text"},{k:"校",m_id:"Sekolah",m_en:"School"},{k:"語",m_id:"Bahasa",m_en:"Language"},{k:"半",m_id:"Setengah",m_en:"Half"},{k:"南",m_id:"Selatan",m_en:"South"},{k:"北",m_id:"Utara",m_en:"North"},{k:"東",m_id:"Timur",m_en:"East"},{k:"西",m_id:"Barat",m_en:"West"},{k:"万",m_id:"10 Ribu",m_en:"10k"},{k:"曜",m_id:"Hari",m_en:"Day"},{k:"間",m_id:"Antara",m_en:"Interval"},{k:"毎",m_id:"Setiap",m_en:"Every"},{k:"週",m_id:"Minggu",m_en:"Week"},{k:"行",m_id:"Pergi",m_en:"Go"},{k:"来",m_id:"Datang",m_en:"Come"},{k:"帰",m_id:"Pulang",m_en:"Return"},{k:"食",m_id:"Makan",m_en:"Eat"},{k:"飲",m_id:"Minum",m_en:"Drink"},{k:"話",m_id:"Bicara",m_en:"Talk"},{k:"友",m_id:"Teman",m_en:"Friend"},{k:"母",m_id:"Ibu",m_en:"Mother"},{k:"父",m_id:"Ayah",m_en:"Father"},{k:"姉",m_id:"Kakak Cewek",m_en:"Sister"},{k:"兄",m_id:"Kakak Cowok",m_en:"Brother"},{k:"時",m_id:"Waktu",m_en:"Time"},{k:"分",m_id:"Menit",m_en:"Minute"},{k:"前",m_id:"Depan",m_en:"Before"},{k:"後",m_id:"Belakang",m_en:"After"},{k:"高",m_id:"Tinggi",m_en:"High"},{k:"安",m_id:"Murah",m_en:"Cheap"},{k:"長",m_id:"Panjang",m_en:"Long"},{k:"少",m_id:"Sedikit",m_en:"Few"},{k:"多",m_id:"Banyak",m_en:"Many"},{k:"国",m_id:"Negara",m_en:"Country"},{k:"外",m_id:"Luar",m_en:"Outside"},{k:"何",m_id:"Apa",m_en:"What"},{k:"体",m_id:"Tubuh",m_en:"Body"},{k:"買",m_id:"Membeli",m_en:"Buy"},{k:"売",m_id:"Menjual",m_en:"Sell"},{k:"魚",m_id:"Ikan",m_en:"Fish"},{k:"肉",m_id:"Daging",m_en:"Meat"},{k:"米",m_id:"Beras",m_en:"Rice"},{k:"犬",m_id:"Anjing",m_en:"Dog"},{k:"猫",m_id:"Kucing",m_en:"Cat"},{k:"鳥",m_id:"Burung",m_en:"Bird"}
+        ];
+        const kotobaData = [
+            {k:"私",kn:"わたし",m_id:"Saya",m_en:"I"},{k:"あなた",kn:"あなた",m_id:"Anda",m_en:"You"},{k:"会社員",kn:"かいしゃいん",m_id:"Karyawan",m_en:"Worker"},{k:"学生",kn:"がくせい",m_id:"Murid",m_en:"Student"},{k:"先生",kn:"せんせい",m_id:"Guru",m_en:"Teacher"},{k:"父",kn:"ちち",m_id:"Ayah",m_en:"Father"},{k:"母",kn:"はは",m_id:"Ibu",m_en:"Mother"},{k:"男",kn:"おとこ",m_id:"Laki-laki",m_en:"Man"},{k:"女",kn:"おんな",m_id:"Wanita",m_en:"Woman"},{k:"子供",kn:"こども",m_id:"Anak-anak",m_en:"Child"},{k:"友達",kn:"ともだち",m_id:"Teman",m_en:"Friend"},{k:"日本人",kn:"にほんじん",m_id:"Orang Jepang",m_en:"Japanese"},{k:"家族",kn:"かぞく",m_id:"Keluarga",m_en:"Family"},{k:"一",kn:"いち",m_id:"Satu",m_en:"One"},{k:"二",kn:"に",m_id:"Dua",m_en:"Two"},{k:"三",kn:"さん",m_id:"Tiga",m_en:"Three"},{k:"四",kn:"よん",m_id:"Empat",m_en:"Four"},{k:"五",kn:"ご",m_id:"Lima",m_en:"Five"},{k:"六",kn:"ろく",m_id:"Enam",m_en:"Six"},{k:"七",kn:"なな",m_id:"Tujuh",m_en:"Seven"},{k:"八",kn:"はち",m_id:"Delapan",m_en:"Eight"},{k:"九",kn:"きゅう",m_id:"Sembilan",m_en:"Nine"},{k:"十",kn:"じゅう",m_id:"Sepuluh",m_en:"Ten"},{k:"今",kn:"いま",m_id:"Sekarang",m_en:"Now"},{k:"朝",kn:"あさ",m_id:"Pagi",m_en:"Morning"},{k:"昼",kn:"ひる",m_id:"Siang",m_en:"Noon"},{k:"晩",kn:"ばん",m_id:"Malam",m_en:"Evening"},{k:"月曜日",kn:"げつようび",m_id:"Senin",m_en:"Monday"},{k:"火曜日",kn:"かようび",m_id:"Selasa",m_en:"Tuesday"},{k:"水曜日",kn:"すいようび",m_id:"Rabu",m_en:"Wednesday"},{k:"木曜日",kn:"もくようび",m_id:"Kamis",m_en:"Thursday"},{k:"金曜日",kn:"きんようび",m_id:"Jumat",m_en:"Friday"},{k:"土曜日",kn:"どようび",m_id:"Sabtu",m_en:"Saturday"},{k:"日曜日",kn:"にちようび",m_id:"Minggu",m_en:"Sunday"},{k:"朝ご飯",kn:"あさごはん",m_id:"Sarapan",m_en:"Breakfast"},{k:"昼ご飯",kn:"ひるごはん",m_id:"Makan siang",m_en:"Lunch"},{k:"晩ご飯",kn:"ばんごはん",m_id:"Makan malam",m_en:"Dinner"},{k:"卵",kn:"たまご",m_id:"Telur",m_en:"Egg"},{k:"肉",kn:"にく",m_id:"Daging",m_en:"Meat"},{k:"魚",kn:"さかな",m_id:"Ikan",m_en:"Fish"},{k:"野菜",kn:"やさい",m_id:"Sayur",m_en:"Veg"},{k:"果物",kn:"くだもの",m_id:"Buah",m_en:"Fruit"},{k:"水",kn:"みず",m_id:"Air",m_en:"Water"},{k:"お茶",kn:"おちゃ",m_id:"Teh",m_en:"Tea"},{k:"牛乳",kn:"ぎゅうにゅう",m_id:"Susu",m_en:"Milk"},{k:"パン",kn:"ぱん",m_id:"Roti",m_en:"Bread"},{k:"日本",kn:"にほん",m_id:"Jepang",m_en:"Japan"},{k:"東京",kn:"とうきょう",m_id:"Tokyo",m_en:"Tokyo"},{k:"大阪",kn:"おおさか",m_id:"Osaka",m_en:"Osaka"},{k:"京都",kn:"きょうと",m_id:"Kyoto",m_en:"Kyoto"},{k:"家",kn:"いえ",m_id:"Rumah",m_en:"House"},{k:"部屋",kn:"へや",m_id:"Kamar",m_en:"Room"},{k:"学校",kn:"がっこう",m_id:"Sekolah",m_en:"School"},{k:"病院",kn:"びょういん",m_id:"RS",m_en:"Hospital"},{k:"銀行",kn:"ぎんこう",m_id:"Bank",m_en:"Bank"},{k:"駅",kn:"えき",m_id:"Stasiun",m_en:"Station"},{k:"車",kn:"くるま",m_id:"Mobil",m_en:"Car"},{k:"自転車",kn:"じてんしゃ",m_id:"Sepeda",m_en:"Bike"},{k:"電話",kn:"でんわ",m_id:"Telp",m_en:"Phone"},{k:"携帯",kn:"けいたい",m_id:"HP",m_en:"Mobile"},{k:"テレビ",kn:"てれび",m_id:"TV",m_en:"TV"},{k:"ラジオ",kn:"らじお",m_id:"Radio",m_en:"Radio"},{k:"パソコン",kn:"ぱそこん",m_id:"PC",m_en:"PC"},{k:"カメラ",kn:"かめら",m_id:"Kamera",m_en:"Camera"},{k:"机",kn:"つくえ",m_id:"Meja",m_en:"Desk"},{k:"椅子",kn:"いす",m_id:"Kursi",m_en:"Chair"},{k:"ベッド",kn:"べっど",m_id:"Kasur",m_en:"Bed"},{k:"本",kn:"ほん",m_id:"Buku",m_en:"Book"},{k:"辞書",kn:"じしょ",m_id:"Kamus",m_en:"Dict"},{k:"時計",kn:"とけい",m_id:"Jam",m_en:"Clock"},{k:"靴",kn:"くつ",m_id:"Sepatu",m_en:"Shoes"},{k:"服",kn:"ふく",m_id:"Pakaian",m_en:"Clothes"},{k:"電気",kn:"でんき",m_id:"Listrik",m_en:"Elec"},{k:"ドア",kn:"どあ",m_id:"Pintu",m_en:"Door"},{k:"窓",kn:"まど",m_id:"Jendela",m_en:"Window"},{k:"花",kn:"はな",m_id:"Bunga",m_en:"Flower"},{k:"犬",kn:"いぬ",m_id:"Anjing",m_en:"Dog"},{k:"猫",kn:"ねこ",m_id:"Kucing",m_en:"Cat"},{k:"英語",kn:"えいご",m_id:"B.Inggris",m_en:"English"},{k:"日本語",kn:"にほんご",m_id:"B.Jepang",m_en:"Japanese"},{k:"勉強",kn:"べんきょう",m_id:"Belajar",m_en:"Study"},{k:"仕事",kn:"しごと",m_id:"Pekerjaan",m_en:"Work"},{k:"音楽",kn:"おんがく",m_id:"Musik",m_en:"Music"},{k:"スポーツ",kn:"すぽーつ",m_id:"Olahraga",m_en:"Sport"},{k:"サッカー",kn:"さっかー",m_id:"Sepakbola",m_en:"Soccer"},{k:"山",kn:"やま",m_id:"Gunung",m_en:"Mtn"},{k:"海",kn:"うみ",m_id:"Laut",m_en:"Sea"},{k:"買い物",kn:"かいもの",m_id:"Belanja",m_en:"Shop"},{k:"旅行",kn:"りょこう",m_id:"Travel",m_en:"Travel"},{k:"映画",kn:"えいが",m_id:"Film",m_en:"Movie"},{k:"近い",kn:"ちかい",m_id:"Dekat",m_en:"Near"},{k:"遠い",kn:"とおい",m_id:"Jauh",m_en:"Far"},{k:"高い",kn:"たかい",m_id:"Mahal",m_en:"Exp"},{k:"安い",kn:"やすい",m_id:"Murah",m_en:"Cheap"},{k:"多い",kn:"おおい",m_id:"Banyak",m_en:"Many"},{k:"少ない",kn:"すくない",m_id:"Sedikit",m_en:"Few"},{k:"いい",kn:"いい",m_id:"Bagus",m_en:"Good"},{k:"悪い",kn:"わるい",m_id:"Buruk",m_en:"Bad"},{k:"熱い",kn:"あつい",m_id:"Panas",m_en:"Hot"},{k:"寒い",kn:"さむい",m_id:"Dingin",m_en:"Cold"},{k:"おいしい",kn:"おいしい",m_id:"Enak",m_en:"Delic"},{k:"忙しい",kn:"いそがしい",m_id:"Sibuk",m_en:"Busy"},{k:"面白い",kn:"おもしろい",m_id:"Menarik",m_en:"Fun"},{k:"白い",kn:"しろい",m_id:"Putih",m_en:"White"},{k:"黒い",kn:"くろい",m_id:"Hitam",m_en:"Black"},{k:"赤い",kn:"あかい",m_id:"Merah",m_en:"Red"},{k:"行く",kn:"いく",m_id:"Pergi",m_en:"Go"},{k:"来る",kn:"くる",m_id:"Datang",m_en:"Come"},{k:"帰る",kn:"かえる",m_id:"Pulang",m_en:"Ret"},{k:"食べる",kn:"たべる",m_id:"Makan",m_en:"Eat"},{k:"飲む",kn:"のむ",m_id:"Minum",m_en:"Drink"},{k:"見る",kn:"みる",m_id:"Lihat",m_en:"See"},{k:"聞く",kn:"きく",m_id:"Dengar",m_en:"Hear"},{k:"読む",kn:"よむ",m_id:"Baca",m_en:"Read"},{k:"書く",kn:"かく",m_id:"Tulis",m_en:"Write"},{k:"話す",kn:"はなす",m_id:"Bicara",m_en:"Talk"},{k:"買う",kn:"かう",m_id:"Beli",m_en:"Buy"},{k:"住む",kn:"すむ",m_id:"Tinggal",m_en:"Live"},{k:"働く",kn:"はたらく",m_id:"Bekerja",m_en:"Work"},{k:"寝る",kn:"ねる",m_id:"Tidur",m_en:"Sleep"},{k:"起きる",kn:"おきる",m_id:"Bangun",m_en:"Wake up"},{k:"勉強",kn:"べんきょう",m_id:"Belajar",m_en:"Study"},{k:"仕事",kn:"しごと",m_id:"Pekerjaan",m_en:"Work"},{k:"音楽",kn:"おんがく",m_id:"Musik",m_en:"Music"},{k:"スポーツ",kn:"すぽーつ",m_id:"Olahraga",m_en:"Sport"},{k:"サッカー",kn:"さっかー",m_id:"Sepakbola",m_en:"Soccer"},{k:"山",kn:"やま",m_id:"Gunung",m_en:"Mtn"},{k:"海",kn:"うみ",m_id:"Laut",m_en:"Sea"},{k:"買い物",kn:"かいもの",m_id:"Belanja",m_en:"Shop"},{k:"旅行",kn:"りょこう",m_id:"Travel",m_en:"Travel"},{k:"映画",kn:"えいが",m_id:"Film",m_en:"Movie"},{k:"近い",kn:"ちかい",m_id:"Dekat",m_en:"Near"},{k:"遠い",kn:"とおい",m_id:"Jauh",m_en:"Far"},{k:"高い",kn:"たかい",m_id:"Mahal",m_en:"Exp"},{k:"安い",kn:"やすい",m_id:"Murah",m_en:"Cheap"},{k:"多い",kn:"おおい",m_id:"Banyak",m_en:"Many"},{k:"少ない",kn:"すくない",m_id:"Sedikit",m_en:"Few"},{k:"いい",kn:"いい",m_id:"Bagus",m_en:"Good"},{k:"悪い",kn:"わるい",m_id:"Buruk",m_en:"Bad"},{k:"熱い",kn:"あつい",m_id:"Panas",m_en:"Hot"},{k:"寒い",kn:"さむい",m_id:"Dingin",m_en:"Cold"},{k:"おいしい",kn:"おいしい",m_id:"Enak",m_en:"Delic"},{k:"忙しい",kn:"いそがしい",m_id:"Sibuk",m_en:"Busy"},{k:"面白い",kn:"おもしろい",m_id:"Menarik",m_en:"Fun"},{k:"白い",kn:"しろい",m_id:"Putih",m_en:"White"},{k:"黒い",kn:"くろい",m_id:"Hitam",m_en:"Black"},{k:"赤い",kn:"あかい",m_id:"Merah",m_en:"Red"},{k:"行く",kn:"いく",m_id:"Pergi",m_en:"Go"},{k:"来る",kn:"くる",m_id:"Datang",m_en:"Come"},{k:"帰る",kn:"かえる",m_id:"Pulang",m_en:"Ret"},{k:"食べる",kn:"たべる",m_id:"Makan",m_en:"Eat"},{k:"飲む",kn:"のむ",m_id:"Minum",m_en:"Drink"},{k:"見る",kn:"みる",m_id:"Lihat",m_en:"See"},{k:"聞く",kn:"きく",m_id:"Dengar",m_en:"Hear"},{k:"読む",kn:"よむ",m_id:"Baca",m_en:"Read"},{k:"書く",kn:"かく",m_id:"Tulis",m_en:"Write"},{k:"話す",kn:"はなす",m_id:"Bicara",m_en:"Talk"},{k:"買う",kn:"かう",m_id:"Beli",m_en:"Buy"},{k:"住む",kn:"すむ",m_id:"Tinggal",m_en:"Live"},{k:"働く",kn:"はたらく",m_id:"Bekerja",m_en:"Work"},{k:"寝る",kn:"ねる",m_id:"Tidur",m_en:"Sleep"},{k:"起きる",kn:"おきる",m_id:"Bangun",m_en:"Wake"}
+        ];
+
+        /* ================= 2. STATE & UI LOGIC ================= */
+        const translations = {
+            id: { welcome: "Konnichiwa! 👋", subtitle: "Siap belajar?", material: "Materi", daily: "Daily Login", streak: "Streak", stats: "Statistik", settings: "Settings", reset: "Reset", bio: "Developer App.", correct: "Benar!", wrong: "Salah!", finish: "Selesai!", finish_msg: "Skor: ", particles: "Partikel (Tata Bahasa)" },
+            en: { welcome: "Konnichiwa! 👋", subtitle: "Ready to learn?", material: "Materials", daily: "Daily Login", streak: "Streak", stats: "Stats", settings: "Settings", reset: "Reset", bio: "App Developer.", correct: "Correct!", wrong: "Wrong!", finish: "Finished!", finish_msg: "Score: ", particles: "Particles (Grammar)" }
+        };
+
+        let appState;
+        const APP_KEY = 'xamzStateV5_5';
+
+        function loadState() {
+            try {
+                const stored = localStorage.getItem(APP_KEY);
+                if (stored) {
+                    appState = JSON.parse(stored);
+                    console.log("Account loaded successfully.");
+                } else {
+                    throw new Error("No data found");
+                }
+            } catch (e) {
+                console.log("Initializing new account...");
+                appState = {
+                    lang: 'id', theme: 'pink', bgmPlaying: false, bgmVol: 0.5, sfxVol: 0.8,
+                    streak: 0, lastLogin: null, totalScore: 0, quizCount: 0, badges: [],
+                    catScores: { hiragana: 0, katakana: 0, kanji: 0, kotoba: 0 },
+                    dailyProgress: { date: new Date().toDateString(), hiragana: 0, katakana: 0, kanji: 0, kotoba: 0 },
+                    userName: "Guest User", userProfilePic: "https://cdn-icons-png.flaticon.com/512/149/149071.png",
+                    particlesRead: 0, jlptN5Passed: false, mailClaimed: [], hasJLPTBorder: false
+                };
+                saveState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(APP_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Storage failed:", e);
+                alert("Peringatan: Memori browser penuh.");
+            }
+        }
+
+        function checkAndResetDailyProgress() {
+            const today = new Date().toDateString();
+            if (appState.dailyProgress.date !== today) {
+                appState.dailyProgress = {
+                    date: today,
+                    hiragana: 0, katakana: 0, kanji: 0, kotoba: 0
+                };
+                saveState();
+                console.log("Daily progress reset for new day.");
+            }
+        }
+
+        function updateUI() {
+            const t = translations[appState.lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if(t[k]) el.innerText = t[k]; });
+            document.getElementById('streak-val').innerText = appState.streak;
+            document.getElementById('total-score').innerText = appState.totalScore;
+            document.getElementById('quiz-count').innerText = appState.quizCount;
+
+            document.getElementById('profile-display-name').innerText = appState.userName;
+            
+            // Profile Pic
+            const profileBox = document.getElementById('profile-display-img');
+            profileBox.style.backgroundImage = `url('${appState.userProfilePic}')`;
+
+            // Reward Border Check
+            if(appState.hasJLPTBorder) {
+                profileBox.classList.add('reward-border');
+            } else {
+                profileBox.classList.remove('reward-border');
+            }
+
+            const today = new Date().toDateString();
+            const btnCheckin = document.getElementById('btn-checkin');
+            if(appState.lastLogin === today) { 
+                btnCheckin.disabled = true; 
+                btnCheckin.innerText = "Checked In"; 
+                btnCheckin.style.opacity = "0.6"; 
+                btnCheckin.style.cursor = "default";
+            } else {
+                btnCheckin.disabled = false;
+                btnCheckin.innerText = "Check In";
+                btnCheckin.style.opacity = "1";
+                btnCheckin.style.cursor = "pointer";
+            }
+            
+            updateProgress('hiragana', appState.dailyProgress.hiragana);
+            updateProgress('katakana', appState.dailyProgress.katakana);
+            updateProgress('kanji', appState.dailyProgress.kanji);
+            updateProgress('kotoba', appState.dailyProgress.kotoba);
+
+            // Sync badges
+            appState.badges.forEach(id => {
+                const statusBadge = document.getElementById(id);
+                const profileBadge = document.getElementById('p-' + id);
+                if(statusBadge) statusBadge.classList.add('unlocked');
+                if(profileBadge) profileBadge.classList.add('unlocked');
+            });
+
+            renderMails(); 
+            renderKanjiList(); renderKotobaList(); renderParticlesList(); renderVerbsList();
+        }
+
+        function updateProgress(id, count) {
+            const pct = Math.min(100, Math.floor((count / 10) * 100));
+            document.getElementById(`prog-${id}`).style.width = `${pct}%`;
+            document.getElementById(`prog-${id}-val`).innerText = `${pct}%`;
+        }
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            const titles = { 'home': 'Home', 'status': 'Status', 'about': 'About', 'account': 'Account' };
+            document.getElementById('page-title').innerText = titles[tabId];
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function unlockBadge(id) {
+            if(!appState.badges.includes(id)) {
+                appState.badges.push(id);
+                const statusBadge = document.getElementById(id);
+                const profileBadge = document.getElementById('p-' + id);
+                if(statusBadge) statusBadge.classList.add('unlocked');
+                if(profileBadge) profileBadge.classList.add('unlocked');
+                saveState();
+            }
+        }
+        function resetProgress() {
+            if(confirm("Reset semua data? Akun akan dihapus di browser ini.")) { 
+                localStorage.removeItem(APP_KEY); 
+                location.reload(); 
+            }
+        }
+
+        /* ================= PROFILE EDIT LOGIC ================= */
+        let tempProfileImg = ""; 
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-profile-img').style.backgroundImage = `url('${e.target.result}')`;
+                    tempProfileImg = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function saveProfile() {
+            const name = document.getElementById('input-profile-name').value;
+            if(tempProfileImg !== "") {
+                appState.userProfilePic = tempProfileImg;
+            }
+            appState.userName = name || "Guest User";
+            saveState();
+            closeModal('modal-edit-profile');
+            tempProfileImg = ""; 
+            updateUI();
+        }
+
+        /* ================= SETTINGS LOGIC ================= */
+        function openSettings() { openModal('modal-settings'); }
+        function setLang(lang) {
+            appState.lang = lang;
+            saveState();
+            const btns = document.querySelectorAll('.lang-btn'); const indicator = document.getElementById('lang-indicator');
+            btns.forEach(b => b.classList.remove('active'));
+            if(lang === 'id') { btns[0].classList.add('active'); indicator.style.transform = 'translateX(0)'; }
+            else { btns[1].classList.add('active'); indicator.style.transform = 'translateX(100%)'; }
+        }
+        function setTheme(color, el) {
+            appState.theme = color; saveState(); applyTheme(color);
+            document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+        function applyTheme(colorName) {
+            const colors = {
+                pink: { p: '#FF8FA3', d: '#FF4D6D', l: '#FFF0F3', g: 'linear-gradient(180deg, #FFF0F3 0%, #FFC2D1 100%)' },
+                blue: { p: '#90CAF9', d: '#42A5F5', l: '#E3F2FD', g: 'linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%)' },
+                red: { p: '#EF9A9A', d: '#E57373', l: '#FFEBEE', g: 'linear-gradient(180deg, #FFEBEE 0%, #FFCDD2 100%)' },
+                yellow: { p: '#FFF176', d: '#FFEE58', l: '#FFFDE7', g: 'linear-gradient(180deg, #FFFDE7 0%, #FFF9C4 100%)' },
+                green: { p: '#A5D6A7', d: '#66BB6A', l: '#E8F5E9', g: 'linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%)' },
+                purple: { p: '#CE93D8', d: '#AB47BC', l: '#F3E5F5', g: 'linear-gradient(180deg, #F3E5F5 0%, #E1BEE7 100%)' }
+            };
+            const c = colors[colorName]; const r = document.querySelector(':root');
+            r.style.setProperty('--primary', c.p); r.style.setProperty('--primary-dark', c.d);
+            r.style.setProperty('--primary-light', c.l); r.style.setProperty('--bg-gradient', c.g);
+            document.body.style.background = c.g;
+        }
+        function toggleBGM() {
+            const audio = document.getElementById('bgm-player');
+            const btn = document.getElementById('btn-bgm-toggle');
+            if(appState.bgmPlaying) { audio.pause(); btn.innerHTML = '<i class="fas fa-play"></i>'; appState.bgmPlaying = false; }
+            else { audio.play().catch(e=>{}); btn.innerHTML = '<i class="fas fa-pause"></i>'; appState.bgmPlaying = true; }
+            saveState();
+        }
+        function setVol(type, val) {
+            if(type === 'bgm') { appState.bgmVol = val; document.getElementById('bgm-player').volume = val; }
+            else { appState.sfxVol = val; } saveState();
+        }
+
+        /* ================= AUDIO SYSTEM ================= */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSFX(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); 
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode); 
+            gainNode.connect(audioCtx.destination); 
+            
+            gainNode.gain.setValueAtTime(appState.sfxVol * 0.3, audioCtx.currentTime); 
+
+            if(type === 'correct') {
+                osc.type = 'sine'; 
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth'; 
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'coin') {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, audioCtx.currentTime); 
+                osc.frequency.exponentialRampToValueAtTime(1318.51, audioCtx.currentTime + 0.1); 
+                
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1975.53, audioCtx.currentTime); 
+                osc2.frequency.exponentialRampToValueAtTime(2637.02, audioCtx.currentTime + 0.1);
+
+                gainNode.gain.setValueAtTime(appState.sfxVol * 0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                
+                gain2.gain.setValueAtTime(appState.sfxVol * 0.2, audioCtx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+                osc2.start(); osc2.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        function speak(text) { 
+            window.speechSynthesis.cancel(); 
+            const u = new SpeechSynthesisUtterance(text); 
+            u.lang = 'ja-JP'; 
+            u.rate = 0.9; 
+            window.speechSynthesis.speak(u); 
+        }
+
+        /* ================= CHAR DETAIL & WRITING CANVAS/TRACING LOGIC (UPDATED) ================= */
+        let currentAnimChar = '';
+        let currentAnimRomaji = '';
+        let canvas, ctx;
+        let isDrawing = false;
+        let lastX = 0; 
+        let lastY = 0;
+        // Flag for tracking current view mode
+        let isWritingMode = false; 
+
+        function openCharDetail(char, romaji) {
+            currentAnimChar = char;
+            currentAnimRomaji = romaji;
+
+            // Set texts
+            document.getElementById('anim-bg-char').textContent = char;
+            document.getElementById('anim-stroke-char').textContent = char;
+            document.getElementById('anim-fill-char').textContent = char;
+            document.getElementById('anim-romaji').textContent = romaji.toUpperCase();
+            
+            // Set Guide Text
+            document.getElementById('writing-guide-char').textContent = char;
+
+            openModal('modal-char-detail');
+
+            // Reset to Animation Mode default
+            switchToAnimationMode();
+
+            setTimeout(() => {
+                initCanvas(); // Init canvas once
+                playWritingAnim();
+                speak(char);
+            }, 400); 
+        }
+
+        function initCanvas() {
+            if(canvas) return; // Only init once
+            canvas = document.getElementById('writing-canvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas resolution
+            const size = 250;
+            canvas.width = size;
+            canvas.height = size;
+            
+            ctx.strokeStyle = 'rgba(255, 77, 109, 0.8)'; 
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Event Listeners
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('touchstart', startDrawing, {passive: false});
+            
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('touchmove', draw, {passive: false});
+            
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let x, y;
+            if (e.touches) {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            } else {
+                x = e.clientX - rect.left;
+                y = e.clientY - rect.top;
+            }
+            return {x, y};
+        }
+
+        function startDrawing(e) {
+            if(!isWritingMode) return; // Prevent drawing in animation mode
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || !isWritingMode) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearCanvas() {
+            // Hapus goresan pengguna saja. Bayangan (div) tetap ada.
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        /* --- MODE SWITCHING LOGIC --- */
+
+        // 1. Switch to Writing Mode
+        function switchToWritingMode() {
+            isWritingMode = true;
+
+            // Hide Animation View
+            document.getElementById('view-animation').style.display = 'none';
+            
+            // Show Writing View
+            document.getElementById('writing-area-box').style.display = 'block';
+
+            // Swap Buttons
+            document.getElementById('controls-anim-mode').style.display = 'none';
+            document.getElementById('controls-write-mode').style.display = 'flex';
+
+            // Clear canvas for fresh start (optional, but good UX)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // 2. Switch Back to Animation Mode
+        function switchToAnimationMode() {
+            isWritingMode = false;
+
+            // Show Animation View
+            document.getElementById('view-animation').style.display = 'block';
+            
+            // Hide Writing View
+            document.getElementById('writing-area-box').style.display = 'none';
+
+            // Swap Buttons
+            document.getElementById('controls-anim-mode').style.display = 'flex';
+            document.getElementById('controls-write-mode').style.display = 'none';
+        }
+
+        function replayWritingAnim() {
+            // Make sure we are in animation mode
+            switchToAnimationMode();
+            playWritingAnim();
+            speak(currentAnimChar);
+        }
+
+        function playWritingAnim() {
+            const strokeEl = document.getElementById('anim-stroke-char');
+            const fillEl = document.getElementById('anim-fill-char');
+            
+            strokeEl.style.animation = 'none';
+            fillEl.classList.remove('show');
+            void strokeEl.offsetWidth;
+
+            const length = strokeEl.getComputedTextLength();
+            
+            strokeEl.style.strokeDasharray = length;
+            strokeEl.style.strokeDashoffset = length;
+            
+            strokeEl.style.animation = `strokeDraw 1.5s ease-in-out forwards`;
+            
+            setTimeout(() => {
+                fillEl.classList.add('show');
+            }, 1200);
+        }
+
+        /* ================= MAIL & REWARD SYSTEM ================= */
+        function renderMails() {
+            const container = document.getElementById('mail-container');
+            container.innerHTML = '';
+
+            const welcomeMail = {
+                id: 'welcome',
+                icon: 'fa-envelope-open',
+                title: 'Selamat Datang!',
+                desc: 'Terima kasih telah mengunduh aplikasi Xamz Japanese Learn. Belajarlah dengan giat!',
+                action: 'Baca',
+                onClick: () => { alert("Halo! Semangat belajarnya ya!"); }
+            };
+            addMailItem(welcomeMail);
+
+            const isParticleMaster = appState.particlesRead >= particleData.length;
+            
+            if(appState.jlptN5Passed && isParticleMaster) {
+                const rewardMail = {
+                    id: 'jlpt_reward',
+                    icon: 'fa-gift',
+                    title: 'HADIAH SPESIAL!',
+                    desc: 'Kamu telah menaklukkan JLPT N5 dan menguasai partikel. Klik untuk mengklaim mahkota profilmu!',
+                    action: 'Claim',
+                    isReward: true,
+                    isClaimed: appState.mailClaimed.includes('jlpt_reward'),
+                    onClick: () => claimJLPTBorder()
+                };
+                addMailItem(rewardMail);
+            }
+        }
+
+        function addMailItem(mail) {
+            const container = document.getElementById('mail-container');
+            const isClaimed = mail.isClaimed;
+            const div = document.createElement('div');
+            div.className = `mail-item ${isClaimed ? 'read' : ''} ${mail.isReward ? 'has-reward' : ''}`;
+            
+            let clickAction = "";
+            if(mail.isReward && !isClaimed) clickAction = `claimJLPTBorder()`;
+            else if (!mail.isReward) clickAction = `alert('Halo! Semangat belajarnya ya!'); this.parentNode.classList.add('read');`;
+
+            div.innerHTML = `
+                <div class="mail-icon"><i class="fas ${mail.icon}"></i></div>
+                <div class="mail-content">
+                    <span class="mail-title">${mail.title}</span>
+                    <span class="mail-desc">${mail.desc}</span>
+                </div>
+                <button class="mail-action" style="${isClaimed?'background:#ccc;':''}" ${isClaimed?'disabled':''} onclick="${clickAction}">${isClaimed?'Diterima':mail.action}</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function claimJLPTBorder() {
+            if(appState.hasJLPTBorder) return;
+            appState.hasJLPTBorder = true;
+            appState.mailClaimed.push('jlpt_reward');
+            saveState();
+            playSFX('coin');
+            updateUI();
+            alert("Selamat! Mahkota Master JLPT N5 kini terpasang di profil Anda!");
+        }
+
+        /* ================= JLPT EXAM LOGIC ================= */
+        let jlptPool = []; let jlptIdx = 0; let jlptScore = 0; let jlptTimer = null; let jlptTimeLeft = 0;
+
+        function startJLPTExam() {
+            closeModal('modal-quiz-setup'); openModal('modal-jlpt-run');
+            
+            // Ensure 80 questions
+            let kPool = kanjiData.map(d => ({type:'Kanji', q:d.k, a: appState.lang==='id'?d.m_id:d.m_en})).sort(()=>0.5-Math.random()).slice(0,20);
+            let vPool = kotobaData.map(d => ({type:'Kotoba', q:d.k+'<br><small style="font-size:1rem;color:#888">'+d.kn+'</small>', a: appState.lang==='id'?d.m_id:d.m_en})).sort(()=>0.5-Math.random()).slice(0,20);
+            let rPool = verbData.map(d => ({type:'Verbs', q:d.k+'<br><small style="font-size:1rem;color:#888">'+d.kn+'</small>', a: appState.lang==='id'?d.m_id:d.m_en})).sort(()=>0.5-Math.random()).slice(0,20);
+            let pPool = particleData.map(d => ({type:'Partikel', q:d.p, a: d.r})).sort(()=>0.5-Math.random()).slice(0,20);
+
+            jlptPool = [...kPool, ...vPool, ...rPool, ...pPool].sort(() => 0.5 - Math.random());
+            
+            jlptIdx = 0; jlptScore = 0;
+            jlptTimeLeft = 50 * 60; // 50 minutes
+            
+            startJLPTTimer();
+            loadJLPTQ();
+        }
+
+        function startJLPTTimer() {
+            clearInterval(jlptTimer);
+            updateJLPTTimerDisplay();
+            jlptTimer = setInterval(() => {
+                jlptTimeLeft--;
+                updateJLPTTimerDisplay();
+                if(jlptTimeLeft <= 0) {
+                    clearInterval(jlptTimer);
+                    alert("Waktu Habis! Tes Gagal.");
+                    closeModal('modal-jlpt-run');
+                }
+            }, 1000);
+        }
+
+        function updateJLPTTimerDisplay() {
+            const m = Math.floor(jlptTimeLeft / 60);
+            const s = jlptTimeLeft % 60;
+            document.getElementById('jlpt-timer-display').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            document.getElementById('jlpt-progress').innerText = `${jlptIdx + 1} / ${jlptPool.length}`;
+        }
+
+        function loadJLPTQ() {
+            if(!jlptPool || jlptIdx >= jlptPool.length) {
+                clearInterval(jlptTimer);
+                finishJLPTExam();
+                return;
+            }
+
+            const q = jlptPool[jlptIdx];
+            const qBox = document.getElementById('jlpt-q-text'); const oBox = document.getElementById('jlpt-q-opts');
+            document.getElementById('jlpt-cat-label').innerText = q.type;
+            oBox.innerHTML = ''; document.getElementById('jlpt-next-btn').style.display = 'none';
+            
+            let correct = q.a;
+            let wrongs = [];
+            if(q.type === 'Kanji') wrongs = kanjiData.map(i=> appState.lang === 'id' ? i.m_id : i.m_en);
+            else if(q.type === 'Kotoba') wrongs = kotobaData.map(i=> appState.lang === 'id' ? i.m_id : i.m_en);
+            else if(q.type === 'Verbs') wrongs = verbData.map(i=> appState.lang === 'id' ? i.m_id : i.m_en);
+            else if(q.type === 'Partikel') wrongs = particleData.map(i=> i.r);
+
+            wrongs = wrongs.filter(i=>i!==correct);
+            let opts = [correct, ...wrongs.sort(()=>0.5-Math.random()).slice(0,3)].sort(()=>0.5-Math.random());
+
+            qBox.innerHTML = q.q;
+            opts.forEach(opt => {
+                let btn = document.createElement('div'); btn.className = 'opt-btn'; btn.innerText = opt;
+                btn.onclick = () => checkJLPTAnswer(btn, opt, correct); oBox.appendChild(btn);
+            });
+        }
+
+        function checkJLPTAnswer(btn, opt, correct) {
+            const allBtns = document.querySelectorAll('#jlpt-q-opts .opt-btn'); allBtns.forEach(b => b.style.pointerEvents = 'none');
+            if(opt === correct) { 
+                btn.classList.add('correct'); jlptScore++; playSFX('correct');
+            } else { 
+                btn.classList.add('wrong'); playSFX('wrong'); 
+                allBtns.forEach(b => { if(b.innerText === correct) b.classList.add('correct'); }); 
+            }
+            document.getElementById('jlpt-next-btn').style.display = 'block';
+        }
+
+        function nextJLPTQ() {
+            jlptIdx++;
+            loadJLPTQ();
+        }
+
+        function finishJLPTExam() {
+            closeModal('modal-jlpt-run');
+            if(jlptScore === jlptPool.length && jlptPool.length === 80) {
+                appState.jlptN5Passed = true;
+                saveState();
+                unlockBadge('badge-jlpt');
+                alert("LUAR BIASA! Skor Sempurna (80/80). Status Master JLPT N5 Terbuka! Cek pesan di Account.");
+            } else {
+                alert(`Tes Selesai. Skor kamu: ${jlptScore}/${jlptPool.length}. Syarat lulus: 80. Coba lagi!`);
+            }
+        }
+
+        function closeJLPT() {
+            if(confirm("Keluar dari tes? Progres akan hilang.")) {
+                clearInterval(jlptTimer);
+                closeModal('modal-jlpt-run');
+            }
+        }
+
+        /* ================= NORMAL QUIZ LOGIC ================= */
+        let quizPool = []; let qIdx = 0; let qScore = 0; let qMode = '';
+        function startQuiz(mode) {
+            closeModal('modal-quiz-setup'); openModal('modal-quiz-run');
+            qMode = mode; qIdx = 0; qScore = 0; document.getElementById('q-mode-txt').innerText = mode.toUpperCase();
+            let pool = [];
+            if(mode === 'hiragana') pool = hiraganaData;
+            else if(mode === 'katakana') pool = katakanaData;
+            else if(mode === 'kanji') pool = kanjiData;
+            else if(mode === 'kotoba') pool = kotobaData;
+            quizPool = pool.sort(() => 0.5 - Math.random()).slice(0, 10);
+            loadQ();
+        }
+
+        function loadQ() {
+            const q = quizPool[qIdx]; const qBox = document.getElementById('q-text'); const oBox = document.getElementById('q-opts');
+            document.getElementById('current-score').innerText = qScore; oBox.innerHTML = ''; document.getElementById('next-q-btn').style.display = 'none';
+            let correct = ''; let wrongs = [];
+            if(qMode === 'kanji') { qBox.innerText = q.k; correct = appState.lang === 'id' ? q.m_id : q.m_en; wrongs = kanjiData.map(i=> appState.lang === 'id' ? i.m_id : i.m_en); }
+            else if(qMode === 'kotoba') { qBox.innerHTML = `${q.k}<br><small style='font-size:1rem;color:#888'>${q.kn}</small>`; correct = appState.lang === 'id' ? q.m_id : q.m_en; wrongs = kotobaData.map(i=> appState.lang === 'id' ? i.m_id : i.m_en); }
+            else { qBox.innerText = q.c; correct = q.r; let src = qMode === 'hiragana' ? hiraganaData : katakanaData; wrongs = src.map(i=>i.r); }
+            wrongs = wrongs.filter(i=>i!==correct);
+            let opts = [correct, ...wrongs.sort(()=>0.5-Math.random()).slice(0,3)].sort(()=>0.5-Math.random());
+            opts.forEach(opt => {
+                let btn = document.createElement('div'); btn.className = 'opt-btn'; btn.innerText = opt;
+                btn.onclick = () => checkA(btn, opt, correct); oBox.appendChild(btn);
+            });
+        }
+
+        function checkA(btn, opt, correct) {
+            const allBtns = document.querySelectorAll('.opt-btn'); allBtns.forEach(b => b.style.pointerEvents = 'none');
+            if(opt === correct) { 
+                btn.classList.add('correct'); 
+                qScore += 10; 
+                playSFX('correct'); 
+                unlockBadge('badge-first'); 
+                
+                appState.dailyProgress[qMode] += 1;
+                updateProgress(qMode, appState.dailyProgress[qMode]);
+                saveState();
+
+            } else { 
+                btn.classList.add('wrong'); 
+                playSFX('wrong'); 
+                allBtns.forEach(b => { if(b.innerText === correct) b.classList.add('correct'); }); 
+            }
+            document.getElementById('current-score').innerText = qScore; document.getElementById('next-q-btn').style.display = 'block';
+        }
+
+        function nextQuizQ() {
+            qIdx++;
+            if(qIdx < quizPool.length) loadQ();
+            else {
+                appState.totalScore += qScore; appState.quizCount++;
+                appState.catScores[qMode] += qScore; saveState();
+                
+                if(appState.totalScore >= 100) unlockBadge('badge-score100');
+                if(appState.totalScore >= 500) unlockBadge('badge-score500');
+                if(appState.totalScore >= 1000) unlockBadge('badge-score1000');
+                if(appState.totalScore >= 2000) unlockBadge('badge-score2000');
+                if(appState.quizCount >= 5) unlockBadge('badge-master');
+                if(appState.catScores.hiragana >= 1000) unlockBadge('badge-hiragana');
+                if(appState.catScores.kanji >= 1000) unlockBadge('badge-kanji');
+                if(appState.catScores.kotoba >= 1000) unlockBadge('badge-kotoba');
+
+                alert(translations[appState.lang].finish_msg + qScore);
+                closeModal('modal-quiz-run');
+            }
+        }
+        function closeQuiz() { if(confirm("Exit quiz?")) closeModal('modal-quiz-run'); }
+
+        function checkIn() {
+            const today = new Date().toDateString();
+            if(appState.lastLogin === today) return;
+            
+            playSFX('coin'); 
+            const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+            if(appState.lastLogin === yesterday.toDateString()) appState.streak++;
+            else appState.streak = 1;
+            
+            appState.lastLogin = today; 
+            appState.totalScore += 50; 
+            saveState();
+            updateUI();
+            if(appState.streak >= 5) unlockBadge('badge-streak5');
+            if(appState.streak >= 30) unlockBadge('badge-loyal30');
+        }
+
+        /* ================= RENDERING CONTENT ================= */
+        function renderAllContent() {
+            let hHtml = '<div class="char-grid">';
+            hiraganaData.forEach(d => { 
+                hHtml += `<div class="char-card" onclick="openCharDetail('${d.c}', '${d.r}')">
+                            <i class="fas fa-volume-up speaker-icon"></i>
+                            <span class="jp-main">${d.c}</span>
+                            <span class="jp-sub">${d.r}</span>
+                          </div>`; 
+            });
+            hHtml += '</div>'; document.getElementById('content-hiragana').innerHTML = hHtml;
+
+            let kHtml = '<div class="char-grid">';
+            katakanaData.forEach(d => { 
+                kHtml += `<div class="char-card" onclick="openCharDetail('${d.c}', '${d.r}')">
+                            <i class="fas fa-volume-up speaker-icon"></i>
+                            <span class="jp-main">${d.c}</span>
+                            <span class="jp-sub">${d.r}</span>
+                          </div>`; 
+            });
+            kHtml += '</div>'; document.getElementById('content-katakana').innerHTML = kHtml;
+
+            renderKanjiList();
+            renderKotobaList();
+            renderParticlesList();
+            renderVerbsList();
+            
+            // Generate Profile Badges Grid
+            const badgeIds = ['first','score100','streak5','master','hiragana','kanji','score500','kotoba','jlpt','verbmaster','grammar','speed','score1000','score2000','loyal30','bookworm','katakana','gold','daily','perfect','earlybird','nightowl','social','writer','listener','explorer','scholar','legend','star2','star3','star4','final'];
+            const badgeNames = ['First','100','5 Day','Master','Hira','Kanji','500','Vocab','JLPT','Verb','Gram','Speed','1k','2k','30','Book','Kata','Gold','Rtine','Perfect','Morning','Night','Social','Wrt','Hear','Exp','Study','Legend','RS','SS','US','Done'];
+            
+            const pGrid = document.getElementById('profile-badge-grid-container');
+            pGrid.innerHTML = '';
+            badgeIds.forEach((id, index) => {
+                let isUnlocked = appState.badges.includes('badge-'+id) ? 'unlocked' : '';
+                let iconClass = getIconForBadge(id);
+                pGrid.innerHTML += `
+                    <div class="profile-badge-item ${isUnlocked}" id="p-badge-${id === 'first' ? 'first' : 'badge-'+id}">
+                        <div><i class="${iconClass}"></i></div>
+                        <span>${badgeNames[index]}</span>
+                    </div>`;
+            });
+        }
+        
+        function getIconForBadge(id) {
+            if(id === 'first') return 'fas fa-baby';
+            if(id === 'score100') return 'fas fa-star';
+            if(id === 'streak5') return 'fas fa-fire';
+            if(id === 'master') return 'fas fa-crown';
+            if(id === 'hiragana') return 'fas fa-scroll';
+            if(id === 'kanji') return 'fas fa-book-open';
+            if(id === 'score500') return 'fas fa-trophy';
+            if(id === 'kotoba') return 'fas fa-language';
+            if(id === 'jlpt') return 'fas fa-certificate';
+            if(id === 'verbmaster') return 'fas fa-running';
+            if(id === 'grammar') return 'fas fa-spell-check';
+            if(id === 'speed') return 'fas fa-bolt';
+            if(id === 'score1000') return 'fas fa-dragon';
+            if(id === 'score2000') return 'fas fa-medal';
+            if(id === 'loyal30') return 'fas fa-heart';
+            if(id === 'bookworm') return 'fas fa-book';
+            if(id === 'katakana') return 'fas fa-font';
+            if(id === 'gold') return 'fas fa-coins';
+            if(id === 'daily') return 'fas fa-calendar-check';
+            if(id === 'perfect') return 'fas fa-check-double';
+            if(id === 'earlybird') return 'fas fa-sun';
+            if(id === 'nightowl') return 'fas fa-moon';
+            if(id === 'social') return 'fas fa-users';
+            if(id === 'writer') return 'fas fa-pen-fancy';
+            if(id === 'listener') return 'fas fa-headphones-alt';
+            if(id === 'explorer') return 'fas fa-compass';
+            if(id === 'scholar') return 'fas fa-graduation-cap';
+            if(id === 'legend') return 'fas fa-landmark';
+            if(id === 'star2') return 'fas fa-star';
+            if(id === 'star3') return 'fas fa-star';
+            if(id === 'star4') return 'fas fa-star';
+            if(id === 'final') return 'fas fa-flag-checkered';
+            return 'fas fa-star';
+        }
+
+        function renderKanjiList() {
+            let html = '';
+            kanjiData.forEach(d => { 
+                const m = appState.lang === 'id' ? d.m_id : d.m_en; 
+                html += `<div class="list-card">
+                            <div class="tts-btn-list" onclick="speak('${d.k}')"><i class="fas fa-volume-up"></i></div>
+                            <div class="lc-top">
+                                <h4>${d.k}</h4>
+                                <p>Kanji</p>
+                            </div>
+                            <div class="lc-desc" style="font-weight:bold; color:#555;">${m}</div>
+                        </div>`; 
+            });
+            document.getElementById('list-kanji').innerHTML = html;
+        }
+
+        function renderKotobaList() {
+            let html = '';
+            kotobaData.forEach(d => { 
+                const m = appState.lang === 'id' ? d.m_id : d.m_en; 
+                html += `<div class="list-card">
+                            <div class="tts-btn-list" onclick="speak('${d.k}、${d.kn}')"><i class="fas fa-volume-up"></i></div>
+                            <div class="lc-top">
+                                <h4>${d.k}</h4>
+                                <p>${d.kn}</p>
+                            </div>
+                            <div class="lc-desc" style="font-weight:bold; color:#555;">${m}</div>
+                        </div>`; 
+            });
+            document.getElementById('list-kotoba').innerHTML = html;
+        }
+
+        function renderParticlesList() {
+            let html = '';
+            const lang = appState.lang;
+            particleData.forEach((d, index) => { 
+                if(index === appState.particlesRead) {
+                    appState.particlesRead++;
+                    saveState();
+                }
+                const desc = lang === 'id' ? d.id : d.en;
+                const ex = lang === 'id' ? d.ex_id : d.ex_en;
+                html += `<div class="list-card">
+                            <div class="tts-btn-list" onclick="speak('${d.p}')"><i class="fas fa-volume-up"></i></div>
+                            <div class="lc-top">
+                                <h4>${d.p}</h4>
+                                <p>${d.r}</p>
+                            </div>
+                            <div class="lc-desc">${desc}</div>
+                            <div class="lc-ex">${ex}</div>
+                        </div>`; 
+            });
+            document.getElementById('list-particles').innerHTML = html;
+        }
+
+        function renderVerbsList() {
+            let html = '';
+            const lang = appState.lang;
+            verbData.forEach(d => { 
+                const m = lang === 'id' ? d.m_id : d.m_en;
+                html += `<div class="list-card">
+                            <div class="tts-btn-list" onclick="speak('${d.k}、${d.kn}')"><i class="fas fa-volume-up"></i></div>
+                            <div class="lc-top">
+                                <h4>${d.k}</h4>
+                                <p>${d.kn}</p>
+                            </div>
+                            <div class="lc-desc">${m}</div>
+                            <div class="lc-ex">${d.m_m}</div>
+                        </div>`; 
+            });
+            document.getElementById('list-verbs').innerHTML = html;
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        document.getElementById('search-kanji').addEventListener('keyup', debounce((e) => {
+            const q = e.target.value.toLowerCase();
+            Array.from(document.getElementById('list-kanji').children).forEach(c => { c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none'; });
+        }, 100));
+
+        document.getElementById('search-kotoba').addEventListener('keyup', debounce((e) => {
+            const q = e.target.value.toLowerCase();
+            Array.from(document.getElementById('list-kotoba').children).forEach(c => { c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none'; });
+        }, 100));
+
+        /* ================= INIT & SAKURA ================= */
+        window.onload = function() {
+            loadState();
+            checkAndResetDailyProgress();
+            applyTheme(appState.theme); applyLang(appState.lang); updateUI();
+            renderAllContent(); initSakura();
+            if(appState.bgmPlaying) document.getElementById('bgm-player').play().catch(e=>{});
+            document.getElementById('bgm-player').volume = appState.bgmVol;
+        };
+        function applyLang(lang) { 
+            const btns = document.querySelectorAll('.lang-btn'); const indicator = document.getElementById('lang-indicator');
+            btns.forEach(b => b.classList.remove('active'));
+            if(lang === 'id') { btns[0].classList.add('active'); indicator.style.transform = 'translateX(0)'; }
+            else { btns[1].classList.add('active'); indicator.style.transform = 'translateX(100%)'; }
+        }
+        
+        function initSakura() {
+            const c = document.getElementById('sakura-canvas'); 
+            if(!c) return; 
+            const ctx = c.getContext('2d');
+            let w, h, petals = [];
+            const petalCount = 30; 
+
+            function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+            window.addEventListener('resize', resize); resize();
+
+            class P {
+                constructor() { 
+                    this.x = Math.random()*w; this.y = Math.random()*h - h; 
+                    this.s = Math.random()*8+4; this.vy = Math.random()*1+0.5; 
+                    this.vx = Math.random()*1.5-0.75; this.r = Math.random()*360; this.vr = Math.random()*2 -1; 
+                }
+                update() { this.y+=this.vy; this.x+=this.vx; this.r+=this.vr; if(this.y>h) { this.y=-20; this.x = Math.random()*w; } }
+                draw() { 
+                    ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.r*Math.PI/180); 
+                    ctx.fillStyle = `rgba(255, 150, 200, 0.4)`; ctx.beginPath(); 
+                    ctx.moveTo(0,0); ctx.bezierCurveTo(this.s/2, -this.s/2, this.s, 0, 0, this.s); 
+                    ctx.bezierCurveTo(-this.s, 0, -this.s/2, -this.s/2, 0, 0); ctx.fill(); ctx.restore(); 
+                }
+            }
+            for(let i=0; i<petalCount; i++) petals.push(new P());
+            let animId;
+            function anim() { 
+                ctx.clearRect(0,0,w,h); petals.forEach(p=>{p.update();p.draw();}); 
+                animId = requestAnimationFrame(anim); 
+            }
+            document.addEventListener('visibilitychange', () => {
+                if(document.hidden) cancelAnimationFrame(animId);
+                else anim();
+            });
+            anim();
+        }
+    </script>
+</body>
+</html>
